@@ -297,6 +297,7 @@ class TempController extends Controller
 
                     walletTransfer($memberid, $amount, 'debit', $wallet, 'Single Leg Income', 'Single Leg Income Amount Added into wallet.');
 
+                    // generate two slave ids for the member
                     generateTwoSlaveIds($value, $memberid);
                 }
             }
