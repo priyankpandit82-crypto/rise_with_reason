@@ -320,7 +320,7 @@ class TempController extends Controller
 
     public function daoIncomeDis()
     {
-        // first cto
+        
         $cto = $this->monthlyCTO();
         $members = MemberDetail::where([['status', 'Active'], ['dao_status', 1]])->get();
         $membersCount = count($members);
