@@ -32,19 +32,19 @@ class RewardGen extends Command
     public static function tiers(): array
     {
         $definitions = [
-            ['level' => 1,  'name' => 'Beginner',  'matching_req' => 1000,     'reward' => 50],
-            ['level' => 2,  'name' => 'Star',      'matching_req' => 2500,     'reward' => 100],
-            ['level' => 3,  'name' => 'Iron',      'matching_req' => 5000,     'reward' => 200],
-            ['level' => 4,  'name' => 'Bronze',    'matching_req' => 10000,    'reward' => 500],
-            ['level' => 5,  'name' => 'Copper',    'matching_req' => 25000,    'reward' => 1000],
-            ['level' => 6,  'name' => 'Silver',    'matching_req' => 50000,    'reward' => 2000],
-            ['level' => 7,  'name' => 'Gold',      'matching_req' => 100000,   'reward' => 5000],
-            ['level' => 8,  'name' => 'Platinum',  'matching_req' => 250000,   'reward' => 10000],
-            ['level' => 9,  'name' => 'Titanium',  'matching_req' => 500000,   'reward' => 20000],
-            ['level' => 10, 'name' => 'Diamond',   'matching_req' => 1000000,  'reward' => 50000],
-            ['level' => 11, 'name' => 'Solitaire', 'matching_req' => 2500000,  'reward' => 100000],
-            ['level' => 12, 'name' => 'Immortal',  'matching_req' => 5000000,  'reward' => 200000],
-            ['level' => 13, 'name' => 'Emperor',   'matching_req' => 10000000, 'reward' => 300000],
+            ['level' => 1, 'name' => 'Beginner', 'matching_req' => 1000, 'reward' => 50],
+            ['level' => 2, 'name' => 'Star', 'matching_req' => 2500, 'reward' => 100],
+            ['level' => 3, 'name' => 'Iron', 'matching_req' => 5000, 'reward' => 200],
+            ['level' => 4, 'name' => 'Bronze', 'matching_req' => 10000, 'reward' => 500],
+            ['level' => 5, 'name' => 'Copper', 'matching_req' => 25000, 'reward' => 1000],
+            ['level' => 6, 'name' => 'Silver', 'matching_req' => 50000, 'reward' => 2000],
+            ['level' => 7, 'name' => 'Gold', 'matching_req' => 100000, 'reward' => 5000],
+            ['level' => 8, 'name' => 'Platinum', 'matching_req' => 250000, 'reward' => 10000],
+            ['level' => 9, 'name' => 'Titanium', 'matching_req' => 500000, 'reward' => 20000],
+            ['level' => 10, 'name' => 'Diamond', 'matching_req' => 1000000, 'reward' => 50000],
+            ['level' => 11, 'name' => 'Solitaire', 'matching_req' => 2500000, 'reward' => 100000],
+            ['level' => 12, 'name' => 'Immortal', 'matching_req' => 5000000, 'reward' => 200000],
+            ['level' => 13, 'name' => 'Emperor', 'matching_req' => 10000000, 'reward' => 300000],
         ];
 
         $cumulative = 0;
@@ -84,6 +84,7 @@ class RewardGen extends Command
     /**
      * Process a single rank tier against binary tree matching volume (left_amount & right_amount).
      */
+
     private static function processTier(array $tier): int
     {
         $level = (int) $tier['level'];
@@ -98,8 +99,11 @@ class RewardGen extends Command
             ->get();
 
         foreach ($members as $member) {
+
             $didAward = DB::transaction(function () use ($member, $level, $cumulativeReq, $rewardAmount, $tier): bool {
+
                 $lockedMember = MemberDetail::whereKey($member->id)->lockForUpdate()->first();
+
                 if (
                     !$lockedMember
                     || $lockedMember->status !== 'Active'
@@ -111,6 +115,7 @@ class RewardGen extends Command
                 }
 
                 $memberid = $lockedMember->memberid;
+
                 if (RewardIncome::where('memberid', $memberid)->where('reward_status', $level)->exists()) {
                     return false;
                 }
@@ -124,12 +129,12 @@ class RewardGen extends Command
                     return false;
                 }
 
+                // Slave ID ka rank update
                 $lockedMember->rank_status = $level;
                 $lockedMember->rank = $tier['name'];
-                $walletBefore = (float) $lockedMember->wallet;
-                $lockedMember->wallet = $walletBefore + $amount;
                 $lockedMember->save();
 
+                // Reward Income entry
                 $inc = new RewardIncome();
                 $inc->memberid = $memberid;
                 $inc->rank = $tier['name'];
@@ -140,14 +145,27 @@ class RewardGen extends Command
                 $inc->type = 'Reward';
                 $inc->save();
 
-                walletTransfer(
-                    $memberid,
-                    $amount,
-                    'credit',
-                    $walletBefore,
-                    'Reward Income',
-                    'Reward Income has been transfered into wallet.'
-                );
+                // Master ID find
+                $master = MemberDetail::where('memberid', $lockedMember->masterid)
+                    ->lockForUpdate()
+                    ->first();
+
+                // Master wallet mein Reward Income add
+                if ($amount > 0 && $master) {
+
+                    $walletBefore = (float) $master->wallet;
+                    $master->wallet = $walletBefore + $amount;
+                    $master->save();
+
+                    walletTransfer(
+                        $master->memberid,
+                        $amount,
+                        'debit',
+                        $walletBefore,
+                        'Reward Income',
+                        'Reward Income has been transferred into Master wallet from Slave ID ' . $memberid
+                    );
+                }
 
                 return true;
             });
@@ -159,4 +177,5 @@ class RewardGen extends Command
 
         return $awarded;
     }
+
 }

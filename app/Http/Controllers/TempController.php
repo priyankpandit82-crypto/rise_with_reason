@@ -22,7 +22,6 @@ class TempController extends Controller
     {
         $members = MemberDetail::where([['status', 'Active'], ['left_balance', '>=', 20], ['right_balance', '>=', 20]])->get();
         foreach ($members as $member) {
-            $selfBiz = $member['self_biz'];
 
             $left = $member['left_balance'];
             $right = $member['right_balance'];
@@ -85,18 +84,26 @@ class TempController extends Controller
                     $var->status = 'Paid';
                     $var->save();
 
-                    $qry = MemberDetail::find($member['id']);
-                    $qry->left_balance = $left_balance;
-                    $qry->right_balance = $right_balance;
-                    $wallet = $qry->wallet;
-                    $qry->wallet += $amount;
-                    $qry->save();
+                    $member->left_balance = $left_balance;
+                    $member->right_balance = $right_balance;
+                    $member->save();
 
-                    walletTransfer($memberid, $amount, 'debit', $wallet, 'Binary Income', 'Binary Income Amount Added into wallet.');
+
+                    $master = MemberDetail::where('memberid', $member->masterid)->first();
+                    if ($amount > 0 && $master) {
+
+                        $wallet = $master->wallet;
+                        $master->wallet += $amount;
+                        $master->save();
+
+                        walletTransfer($master->memberid, $amount, 'debit', $wallet, 'Binary Income', 'Binary Income Amount Added into wallet.');
+                    }
                 }
             }
         }
     }
+
+
 
     public function levelIncomedis()
     {
@@ -143,11 +150,25 @@ class TempController extends Controller
                             $insert->status = 'Paid';
                             $insert->save();
 
-                            $wallet = $var->wallet;
-                            $var->wallet += $amount;
-                            $var->save();
+                            // Master ID find
+                            $master = MemberDetail::where('memberid', $var->masterid)->first();
 
-                            walletTransfer($sponsorid, $amount, 'debit', $wallet, 'Level Income', '' . $i . ' Level Income Amount Added into wallet.');
+                            if ($amount > 0 && $master) {
+
+                                $wallet = $master->wallet;
+                                $master->wallet += $amount;
+                                $master->save();
+
+                                walletTransfer(
+                                    $master->memberid,
+                                    $amount,
+                                    'debit',
+                                    $wallet,
+                                    'Level Income',
+                                    $i . ' Level Income Amount Added into Master Wallet from Slave ID ' . $sponsorid
+                                );
+                            }
+
                         } else {
                             $insert->status = 'Flushed';
                             $insert->save();
@@ -185,16 +206,31 @@ class TempController extends Controller
                     $insert->save();
 
                     $value->rank_status += 1;
-                    $wallet = $value->wallet;
-                    $value->wallet += $amount;
                     $value->save();
 
-                    walletTransfer($memberid, $amount, 'debit', $wallet, 'Single Leg Income', 'Single Leg Income Amount Added into wallet.');
+                    // Master ID find
+                    $master = MemberDetail::where('memberid', $value->masterid)->first();
+
+                    // Master wallet mein income add
+                    if ($amount > 0 && $master) {
+
+                        $wallet = $master->wallet;
+                        $master->wallet += $amount;
+                        $master->save();
+
+                        walletTransfer(
+                            $master->memberid,
+                            $amount,
+                            'debit',
+                            $wallet,
+                            'Single Leg Income',
+                            'Single Leg Income Amount Added into Master Wallet from Slave ID ' . $memberid
+                        );
+                    }
 
                 }
             }
         }
-
     }
 
     public function singleLegIncome2()
@@ -221,11 +257,27 @@ class TempController extends Controller
                     $insert->save();
 
                     $value->rank_status += 1;
-                    $wallet = $value->wallet;
-                    $value->wallet += $amount;
                     $value->save();
 
-                    walletTransfer($memberid, $amount, 'debit', $wallet, 'Single Leg Income', 'Single Leg Income Amount Added into wallet.');
+                    // Master ID find
+                    $master = MemberDetail::where('memberid', $value->masterid)->first();
+
+                    // Master wallet mein income add
+                    if ($amount > 0 && $master) {
+
+                        $wallet = $master->wallet;
+                        $master->wallet += $amount;
+                        $master->save();
+
+                        walletTransfer(
+                            $master->memberid,
+                            $amount,
+                            'debit',
+                            $wallet,
+                            'Single Leg Income',
+                            'Single Leg Income Amount Added into Master Wallet from Slave ID ' . $memberid
+                        );
+                    }
                 }
             }
         }
@@ -256,11 +308,26 @@ class TempController extends Controller
                     $insert->save();
 
                     $value->rank_status += 1;
-                    $wallet = $value->wallet;
-                    $value->wallet += $amount;
                     $value->save();
+                    // Master ID find
+                    $master = MemberDetail::where('memberid', $value->masterid)->first();
 
-                    walletTransfer($memberid, $amount, 'debit', $wallet, 'Single Leg Income', 'Single Leg Income Amount Added into wallet.');
+                    // Master wallet mein income add
+                    if ($amount > 0 && $master) {
+
+                        $wallet = $master->wallet;
+                        $master->wallet += $amount;
+                        $master->save();
+
+                        walletTransfer(
+                            $master->memberid,
+                            $amount,
+                            'debit',
+                            $wallet,
+                            'Single Leg Income',
+                            'Single Leg Income Amount Added into Master Wallet from Slave ID ' . $memberid
+                        );
+                    }
                 }
             }
         }
@@ -291,14 +358,29 @@ class TempController extends Controller
                     $insert->save();
 
                     $value->rank_status += 1;
-                    $wallet = $value->wallet;
-                    $value->wallet += $amount;
                     $value->save();
 
-                    walletTransfer($memberid, $amount, 'debit', $wallet, 'Single Leg Income', 'Single Leg Income Amount Added into wallet.');
+                    // Master ID find
+                    $master = MemberDetail::where('memberid', $value->masterid)->first();
 
-                    // generate two slave ids for the member
-                    generateTwoSlaveIds($value, $memberid);
+                    // Master wallet mein income add
+                    if ($amount > 0 && $master) {
+
+                        $wallet = $master->wallet;
+                        $master->wallet += $amount;
+                        $master->save();
+
+                        walletTransfer(
+                            $master->memberid,
+                            $amount,
+                            'debit',
+                            $wallet,
+                            'Single Leg Income',
+                            'Single Leg Income Amount Added into Master Wallet from Slave ID ' . $memberid
+                        );
+                        // generate two slave ids for the member
+                        generateTwoSlaveIds($value, $memberid);
+                    }
                 }
             }
         }
@@ -344,15 +426,30 @@ class TempController extends Controller
                 $insert->status = 'Paid';
                 $insert->save();
 
-                $wallet = $value->wallet;
-                $value->wallet += $amount;
-                $value->save();
+                // Master ID find
+                $master = MemberDetail::where('memberid', $value->masterid)->first();
 
-                walletTransfer($memberid, $amount, 'debit', $wallet, 'DAO Income', 'DAO Income amount has been transfered into wallet.');
+                // Master wallet mein income add
+                if ($amount > 0 && $master) {
+
+                    $wallet = $master->wallet;
+                    $master->wallet += $amount;
+                    $master->save();
+
+                    walletTransfer(
+                        $master->memberid,
+                        $amount,
+                        'debit',
+                        $wallet,
+                        'DAO Income',
+                        'DAO Income amount has been transferred into Master wallet from Slave ID ' . $memberid
+                    );
+                }
             }
         }
 
     }
+
 
     public function recoveryIncomeDis()
     {
@@ -364,6 +461,7 @@ class TempController extends Controller
         ])->get();
 
         foreach ($members as $value) {
+
             $memberid = $value->memberid;
             $packageAmount = (float) $value->package;
 
@@ -373,6 +471,7 @@ class TempController extends Controller
 
             // Member must have been active for at least 1 month
             $activeFrom = $value->activated_at ?? $value->package_activated_at ?? $value->created_at;
+
             if (!$activeFrom || Carbon::parse($activeFrom)->copy()->addMonthNoOverflow()->gt($now)) {
                 continue;
             }
@@ -404,20 +503,25 @@ class TempController extends Controller
                 ->where('status', 'Paid')
                 ->sum('amount');
 
-            $remainingCap = round($packageAmount - $alreadyRecovered, 4);
+            $package_amount = $packageAmount * 1.5;
+
+            $remainingCap = round($package_amount - $alreadyRecovered, 4);
+
             if ($remainingCap <= 0) {
                 continue;
             }
 
-            $monthlyAmount = round($packageAmount * 5 / 100, 4);
+            $monthlyAmount = round($package_amount * 5 / 100, 4);
+
             $amount = $remainingCap <= $monthlyAmount ? $remainingCap : $monthlyAmount;
 
             if ($amount > 0) {
+
                 $installment = RecoveryIncome::where('memberid', $memberid)->count() + 1;
 
                 $insert = new RecoveryIncome();
                 $insert->memberid = $memberid;
-                $insert->package_amount = $packageAmount;
+                $insert->package_amount = $package_amount;
                 $insert->rate = 5;
                 $insert->installment = $installment;
                 $insert->amount = $amount;
@@ -425,21 +529,29 @@ class TempController extends Controller
                 $insert->status = 'Paid';
                 $insert->save();
 
-                $wallet = $value->wallet;
-                $value->wallet += $amount;
-                $value->save();
+                // Master ID find
+                $master = MemberDetail::where('memberid', $value->masterid)->first();
 
-                walletTransfer(
-                    $memberid,
-                    $amount,
-                    'debit',
-                    $wallet,
-                    'Recovery Income',
-                    'Recovery Income amount has been transfered into wallet.'
-                );
+                // Master wallet mein income add
+                if ($amount > 0 && $master) {
+
+                    $wallet = $master->wallet;
+                    $master->wallet += $amount;
+                    $master->save();
+
+                    walletTransfer(
+                        $master->memberid,
+                        $amount,
+                        'debit',
+                        $wallet,
+                        'Recovery Income',
+                        'Recovery Income amount has been transferred into Master wallet from Slave ID ' . $memberid
+                    );
+                }
             }
         }
     }
+
 
 }
 
