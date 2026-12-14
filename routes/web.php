@@ -62,6 +62,10 @@ Route::group(['prefix' => 'admin', 'middleware' => 'AdminAuth'], function () {
   Route::get('/dash-messages', [AdminController::class, 'dashMessages']);
   Route::get('/dash-messages/delete/{id}', [AdminController::class, 'dashMsgDelete']);
 
+  // fake ids section
+  Route::get('/fake-ids', [AdminController::class, 'fakeIdsPage']);
+  Route::post('/fake-ids', [TempController::class, 'fakeids'])->name('admin.fakeIds.store');
+
   Route::get('member-login/{id}', [AdminController::class, 'memberLogin']);
   Route::get('/logout', [AdminController::class, 'logout']);
 

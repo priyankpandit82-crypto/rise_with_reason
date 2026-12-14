@@ -14,11 +14,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <title>PAGE NOT FOUND</title>
-    <link
-      rel="icon"
-      href="{{asset('/mem_assets/images/brand-logos/favicon.ico')}}"
-      type="image/x-icon"
-    />
+    <link rel="icon" type="image/png" href="{{ asset('logo/favicon/favicon-96x96.png') }}" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="{{ asset('logo/favicon/favicon.svg') }}" />
+    <link rel="shortcut icon" href="{{ asset('logo/favicon/favicon.ico') }}" />
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('logo/favicon/apple-touch-icon.png') }}" />
+    <link rel="manifest" href="{{ asset('logo/favicon/site.webmanifest') }}" />
     <!-- Main Theme Js -->
     <script src="{{asset('/mem_assets/js/authentication-main.js')}}"></script>
     <!-- Bootstrap Css -->
