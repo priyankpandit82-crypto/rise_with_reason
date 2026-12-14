@@ -1,8 +1,8 @@
 <div class="app-sidebar colored">
-    <div class="sidebar-header">
-        <a class="header-brand" href="{{ url('admin/dashboard') }}">
-            <div class="logo-img text-center pl-4">
-                <img style="height: 60px; width:px;" class="header-brand-img ml-5" src="{{ asset('logo/logo.png') }}">
+    <div class="sidebar-header" style="padding: 6px 14px;">
+        <a class="header-brand" href="{{ url('admin/dashboard') }}" style="display: flex; align-items: center; justify-content: center; flex: 1; min-width: 0; overflow: hidden;">
+            <div class="logo-img text-center" style="width: auto; max-width: 100%; display: flex; align-items: center; justify-content: center;">
+                <img style="height: 46px; width: auto; max-width: 100%; object-fit: contain;" class="header-brand-img" src="{{ asset('logo/logo.png') }}" alt="{{ config('detailsApp.name') }}">
                 {{-- <span class="pt-5" style="font-size: 30px;margin: 10px;">RAISEON</span> --}}
             </div>
         </a>
@@ -27,6 +27,9 @@
                 </div>
                 <div class="nav-item {{ $segment2 == 'dash-messages' ? 'active' : '' }}">
                     <a href="{{ url('admin/dash-messages') }}"><i class="ik ik-message-square"></i><span>Dashboard Messages</span> </a>
+                </div>
+                <div class="nav-item {{ $segment2 == 'fake-ids' ? 'active' : '' }}">
+                    <a href="{{ url('admin/fake-ids') }}"><i class="ik ik-users"></i><span>Fake IDs</span> </a>
                 </div>
                 <!--<div class="nav-item {{ $segment1 == 'rest-api' ? 'active' : '' }}">-->
                 <!--    <a href="{{ url('admin/rate/set-rates') }}"><i class="ik ik-bar-chart"></i><span>Set Rates</span>-->

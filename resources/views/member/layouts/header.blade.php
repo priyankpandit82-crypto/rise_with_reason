@@ -707,8 +707,7 @@
                     <div class="header-element">
                         <div class="horizontal-logo">
                             <a href="{{ url('/') }}" class="header-logo">
-                                <img style="height: 50px;" src="{{ asset('logo/logo.png') }}" alt="logo"
-                                    class="desktop-dark">
+                                <img style="height: 50px; width: auto; max-width: 100%; object-fit: contain; display: block !important;" src="{{ asset('logo/logo.png') }}" alt="logo">
                             </a>
                         </div>
                     </div>
@@ -891,11 +890,11 @@
             <!-- Start::main-sidebar-header -->
             <div class="main-sidebar-header">
                 <a href="{{ url('/') }}" class="header-logo">
-                    <img src="{{ asset('mem_assets/images/logo.png') }}" alt="logo" class="desktop-logo">
+                    <img src="{{ asset('logo/logo.png') }}" alt="logo" class="desktop-logo" style="height: 44px; width: auto; max-width: 100%; object-fit: contain;">
 
-                    <img src="{{ asset('mem_assets/images/logo.png') }}" alt="logo" class="toggle-dark">
-                    <img src="{{ asset('mem_assets/images/logo.png') }}" alt="logo" class="desktop-dark">
-                    <img src="{{ asset('mem_assets/images/logo.pngg') }}" alt="logo" class="toggle-logo">
+                    <img src="{{ asset('logo/logo.png') }}" alt="logo" class="toggle-dark" style="height: 44px; width: auto; max-width: 100%; object-fit: contain;">
+                    <img src="{{ asset('logo/logo.png') }}" alt="logo" class="desktop-dark" style="height: 44px; width: auto; max-width: 100%; object-fit: contain;">
+                    <img src="{{ asset('logo/logo.png') }}" alt="logo" class="toggle-logo" style="height: 44px; width: auto; max-width: 100%; object-fit: contain;">
                 </a>
                 <div class="member-sidebar-brand">
                     <span class="member-sidebar-brand__eyebrow">Private Member Suite</span>

@@ -79,7 +79,7 @@
                         <div class="card-body">
                             <div class="member-auth-head justify-content-center">
                                 <a href="{{ url('/member') }}">
-                                    <img src="{{ asset('logo/logo.png') }}" alt="logo" width="80px">
+                                    <img src="{{ asset('logo/logo.png') }}" alt="logo" class="member-auth-logo" style="height: 74px; width: auto; max-width: 100%; object-fit: contain;">
                                 </a>
                                 <!--<span class="member-auth-icon"><i class="ti ti-user-circle"></i></span>-->
                             </div>

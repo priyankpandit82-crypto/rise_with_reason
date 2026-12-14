@@ -64,13 +64,28 @@
         .auth-wrapper .authentication-form .logo-centered {
             margin-top: 0 !important;
             margin-bottom: 16px !important;
+            width: 100% !important;
+            display: flex;
+            justify-content: center;
+        }
+
+        .auth-wrapper .authentication-form .logo-centered a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #0b0e14;
+            padding: 10px 18px;
+            border-radius: 14px;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
         }
 
         .auth-wrapper .authentication-form .logo-centered img {
-            max-height: 90px;
+            max-height: 76px;
             width: auto;
             max-width: 100%;
             height: auto;
+            display: block;
         }
 
         .auth-wrapper .authentication-form .sign-btn {
