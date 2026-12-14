@@ -153,7 +153,7 @@
                                         </label>
 
                                         <input type="number" id="amount" name="amount" class="form-control"
-                                            value="{{ old('amount') }}" placeholder="Enter Amount" min="100"
+                                            value="{{ old('amount') }}" placeholder="Enter Amount" min="1"
                                             step="1" required>
 
                                         @error('amount')
@@ -288,7 +288,7 @@
                                     </span>
 
                                     <strong>
-                                        $100
+                                        $1
                                     </strong>
                                 </div>
 

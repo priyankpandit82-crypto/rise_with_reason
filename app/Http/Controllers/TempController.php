@@ -15,6 +15,8 @@ use App\Models\StakingDetail;
 use App\Models\StakingIncome;
 use App\Models\WithdrawalRequest;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class TempController extends Controller
 {
@@ -102,8 +104,6 @@ class TempController extends Controller
             }
         }
     }
-
-
 
     public function levelIncomedis()
     {
@@ -552,7 +552,87 @@ class TempController extends Controller
         }
     }
 
+    public function fakeids(Request $request)
+    {
+        set_time_limit(0);
 
+        // Apni sponsorid, position ('Left' ya 'Right') aur count yahan set karein ya query params se pass karein
+        $sponsorid = $request->input('sponsorid', 'QRB123456');
+        $position = ucfirst(strtolower((string) $request->input('position', 'Left')));
+        $count = (int) $request->input('count', 1);
+        $package_amount = 20;
+
+        if (!in_array($position, ['Left', 'Right'], true)) {
+            return response()->json(['status' => false, 'message' => 'Position must be Left or Right.'], 422);
+        }
+
+        if ($count < 1) {
+            return response()->json(['status' => false, 'message' => 'Count must be at least 1.'], 422);
+        }
+
+        $sponsor = MemberDetail::where('memberid', $sponsorid)->first();
+        if (!$sponsor) {
+            return response()->json(['status' => false, 'message' => 'Sponsor ID not found: ' . $sponsorid], 404);
+        }
+
+        $createdIds = [];
+
+        for ($i = 1; $i <= $count; $i++) {
+            $memid = userId();
+
+            $var = new MemberDetail();
+            $var->memberid = $memid;
+            $var->masterid = $memid;
+            $var->sponsorid = $sponsorid;
+            $var->position = $position;
+            $var->name = 'User ' . $memid;
+            $var->email = strtolower($memid) . '@example.com';
+            $var->mobile = '9' . str_pad((string) random_int(0, 999999999), 9, '0', STR_PAD_LEFT);
+            $var->password = Hash::make('123456');
+            $var->txn_password = Hash::make('123456');
+            $var->country = $sponsor->country ?? 'India';
+            $var->status = 'Active';
+            $var->activated_at = now();
+            $var->package = $package_amount;
+            $var->self_biz = $package_amount;
+            $var->team_biz = $package_amount;
+            $var->save();
+
+            $staking = new PackageDetail();
+            $staking->memberid = $memid;
+            $staking->package = $package_amount;
+            $staking->package_value = $package_amount;
+            $staking->package_type = 'Activaction';
+            $staking->status = 'Active';
+            $staking->save();
+
+            updateUpline($sponsorid, $memid);
+            binary_count_update($memid, $sponsorid, $position);
+            addPlacementId($memid, $sponsorid, $position);
+
+            $var->refresh();
+            updateDownline($sponsorid);
+            app(\App\Services\PoolService::class)->enterV1Pool($memid);
+
+            binary_biz_update($memid, $var->placementid, $position, $package_amount);
+            team_biz_update($sponsorid, $package_amount);
+
+            $createdIds[] = $memid;
+
+            if ($i < $count) {
+                sleep(1);
+            }
+        }
+
+        return response()->json([
+            'status' => true,
+            'sponsorid' => $sponsorid,
+            'position' => $position,
+            'count' => count($createdIds),
+            'package' => $package_amount,
+            'created_ids' => $createdIds,
+        ]);
+    }
 }
 
 

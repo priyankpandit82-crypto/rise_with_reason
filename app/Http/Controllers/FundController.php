@@ -47,8 +47,8 @@ class FundController extends Controller
             return redirect()->back();
         }
 
-        if ($amount < 100) {
-            session()->flash('failedMsg', ' Minimum amount for import fund is $100');
+        if ($amount < 1) {
+            session()->flash('failedMsg', ' Minimum amount for import fund is $1');
             return redirect()->back();
         }
 
@@ -61,9 +61,9 @@ class FundController extends Controller
             "order_id" => $orderid,
             "order_description" => "Deposit Request From " . $memberid,
             "ipn_callback_url" => "https://nowpayments.io",
-            "success_url" => "http://127.0.0.1:8000/member/payment-success/" . $orderid,
-            "cancel_url" => "http://127.0.0.1:8000/member/payment-cancel/" . $orderid,
-            "partially_paid_url" => "http://127.0.0.1:8000/member/payment-success/" . $orderid
+            "success_url" => "https://webtesting.fun/member/payment-success/" . $orderid,
+            "cancel_url" => "https://webtesting.fun/member/payment-cancel/" . $orderid,
+            "partially_paid_url" => "https://webtesting.fun/member/payment-success/" . $orderid
         );
 
         $post = json_encode($post);
