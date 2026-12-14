@@ -94,6 +94,8 @@ Route::group(['prefix' => 'admin', 'middleware' => 'AdminAuth'], function () {
   Route::get('/incomes/binary-incomes', [AdminController::class, 'binaryIncomes']);
   Route::get('/incomes/dao-binary-incomes', [AdminController::class, 'daoBinaryIncomes']);
   Route::get('/incomes/dao-incomes', [AdminController::class, 'daoIncomes']);
+  Route::get('/dao/dao-members', [AdminController::class, 'daoMembers']);
+  Route::get('/dao/dao-activation', [AdminController::class, 'daoActivation']);
   Route::get('/incomes/recovery-incomes', [AdminController::class, 'recoveryIncomes']);
   Route::get('/incomes/monthly-roi-incomes', [AdminController::class, 'monthlyRoiIncomes']);
   Route::get('/incomes/level-details', [AdminController::class, 'levelDetails']);
@@ -112,6 +114,7 @@ Route::group(['prefix' => 'admin', 'middleware' => 'AdminAuth'], function () {
   Route::get('/accept-request/{id}', [FundController::class, 'acceptReq']);
   Route::get('/reject-request/{id}', [FundController::class, 'rejectReq']);
   Route::get('/funds/add-funds', [AdminController::class, 'addFunds']);
+  Route::post('/getMasterMember', [AdminController::class, 'getMasterMember'])->name('admin.getMasterMember');
   Route::post('addMemFunds', [AdminController::class, 'addMemFunds'])->name('addMemFunds');
 
   // deposit details
@@ -294,6 +297,13 @@ Route::fallback(function () {
 });
 
 
-// Route::get('/dailyIncomeDis', [TempController::class, 'dailyIncomeDis']);
-// Route::get('/levelIncomeDis', [TempController::class, 'levelIncomeDis']);
-// Route::get('/rewardGen', [TempController::class, 'rewardGen']);
+Route::get('/binaryIncomedis', [TempController::class, 'dailyIncomeDis']);
+Route::get('/levelIncomeDis', [TempController::class, 'levelIncomeDis']);
+Route::get('/rewardGen', [TempController::class, 'rewardGen']);
+Route::get('/singleLegIncome1', [TempController::class, 'singleLegIncome1']);
+Route::get('/singleLegIncome2', [TempController::class, 'singleLegIncome2']);
+Route::get('/singleLegIncome3', [TempController::class, 'singleLegIncome3']);
+Route::get('/singleLegIncome4', [TempController::class, 'singleLegIncome4']);
+Route::get('/daoIncomeDis', [TempController::class, 'daoIncomeDis']);
+Route::get('/recoveryIncomeDis', [TempController::class, 'recoveryIncomeDis']);
+
