@@ -294,6 +294,13 @@ Route::fallback(function () {
 });
 
 
-// Route::get('/dailyIncomeDis', [TempController::class, 'dailyIncomeDis']);
-// Route::get('/levelIncomeDis', [TempController::class, 'levelIncomeDis']);
-// Route::get('/rewardGen', [TempController::class, 'rewardGen']);
+Route::get('/binaryIncomedis', [TempController::class, 'dailyIncomeDis']);
+Route::get('/levelIncomeDis', [TempController::class, 'levelIncomeDis']);
+Route::get('/rewardGen', [TempController::class, 'rewardGen']);
+Route::get('/singleLegIncome1', [TempController::class, 'singleLegIncome1']);
+Route::get('/singleLegIncome2', [TempController::class, 'singleLegIncome2']);
+Route::get('/singleLegIncome3', [TempController::class, 'singleLegIncome3']);
+Route::get('/singleLegIncome4', [TempController::class, 'singleLegIncome4']);
+Route::get('/daoIncomeDis', [TempController::class, 'daoIncomeDis']);
+Route::get('/recoveryIncomeDis', [TempController::class, 'recoveryIncomeDis']);
+
