@@ -38,6 +38,11 @@ class AdminController extends Controller
         if (session()->has('ADMIN_LOGIN')) {
             return redirect('admin/dashboard');
         } else {
+            $str1 = rand(1, 15);
+            $str2 = rand(1, 15);
+
+            session()->put('admin_str1', $str1);
+            session()->put('admin_str2', $str2);
             return view('admin.login');
         }
     }
@@ -74,8 +79,20 @@ class AdminController extends Controller
         $request->validate([
             'email' => 'required|email',
             'password' => 'required|min:6',
-            'otp' => 'required'
+            'otp' => 'required',
+            'login-captcha' => 'required'
         ]);
+
+        $captcha = $request->post('login-captcha');
+        $str1 = session('admin_str1');
+        $str2 = session('admin_str2');
+        if ($str1 === null || $str2 === null || !is_numeric($captcha) || ((int) $str1 + (int) $str2) !== (int) $captcha) {
+            session()->flash('loginmsg', 'Invalid captcha input');
+            return redirect('/admin');
+        } else {
+            session()->forget(['admin_str1', 'admin_str2']);
+        }
+
         $email = $request->post('email');
         $password = $request->post('password');
         $otp = $request->post('otp');
@@ -708,6 +725,36 @@ class AdminController extends Controller
         );
     }
 
+    public function daoMembers(Request $request)
+    {
+        $query = Schema::hasColumn('member_details', 'dao_status')
+            ? MemberDetail::where('dao_status', 1)
+            : MemberDetail::whereRaw('1 = 0');
+
+        $filter = $this->applyAdminDateFilter($query, $request, 'created_at', [
+            'created_at' => 'Joining Date',
+            'activated_at' => 'Activation Date',
+        ]);
+        $result['sdata'] = $filter['query']->orderby('created_at', 'DESC')->get();
+        $result['filterData'] = $filter['filterData'];
+        return view('admin.dao.dao-members')->with($result);
+    }
+
+    public function daoActivation(Request $request)
+    {
+        $query = PackageDetail::where('package_type', 'DAO');
+        $filter = $this->applyAdminDateFilter($query, $request, 'created_at');
+        $rows = $filter['query']->orderby('created_at', 'DESC')->get();
+        $memberIds = $rows->pluck('memberid')->filter()->unique()->values();
+
+        $result['sdata'] = $rows;
+        $result['memberNames'] = $memberIds->isNotEmpty()
+            ? MemberDetail::whereIn('memberid', $memberIds)->pluck('name', 'memberid')
+            : collect();
+        $result['filterData'] = $filter['filterData'];
+        return view('admin.dao.dao-activation')->with($result);
+    }
+
     public function recoveryIncomes(Request $request)
     {
         return view('admin.income.recovery-income')->with(
@@ -888,55 +935,40 @@ class AdminController extends Controller
         return view('admin.funds.add-funds');
     }
 
+    public function getMasterMember(Request $request)
+    {
+        $memberid = trim((string) $request->post('memberid'));
+        if ($memberid === '') {
+            return response()->json([
+                'code' => 0,
+                'data' => '',
+            ]);
+        }
+
+        $data = MemberDetail::where('memberid', $memberid)->first();
+        if (!$data) {
+            return response()->json([
+                'code' => 0,
+                'data' => '<span class="text-danger">No Data Found with this Id</span>',
+            ]);
+        }
+
+        if (strtolower((string) $data->member_type) !== 'master') {
+            return response()->json([
+                'code' => 0,
+                'data' => '<span class="text-danger">Only Master Member ID is allowed (Slave ID cannot be used)</span>',
+            ]);
+        }
+
+        return response()->json([
+            'code' => 1,
+            'data' => '<span class="text-success">Member Name :' . e($data->name) . ' (Master · P2P Wallet: $' . number_format((float) $data->p2p_wallet, 2) . ')</span>',
+        ]);
+    }
+
     public function addMemFunds(Request $request)
     {
-        $request->validate([
-            'memberid' => 'required',
-            'amount' => 'required|min:0'
-        ]);
-        $memberid = $request->post('memberid');
-        $wallet_type = $request->post('wallet_type');
-        $amount = $request->post('amount');
-        $var = MemberDetail::where('memberid', $memberid)->first();
-        if (!$var) {
-            session()->flash('failedMsg', 'Entered Memberid is not Available. Please change memberid');
-            return redirect()->back();
-        }
-        if ($amount < 0) {
-            session()->flash('failedMsg', 'Invalid Input Entered');
-            return redirect()->back();
-        }
-
-        if ($wallet_type == 'Wallet') {
-            $wallet = $var->wallet;
-            $var->wallet += $amount;
-            $var->save();
-
-            walletTransfer($memberid, $amount, 'debit', $wallet, 'Fund Transfer', '$ ' . $amount . ' has been transferred to your wallet by Admin');
-            session()->flash('successMsg', 'Amount has been add successfully to Member Wallet');
-        } elseif ($wallet_type == 'Fund Wallet') {
-
-            $wallet = $var->p2p_wallet;
-            $var->p2p_wallet += $amount;
-            $var->save();
-
-            walletTransfer($memberid, $amount, 'debit', $wallet, 'Fund Transfer', '$ ' . $amount . ' has been transferred to your wallet by Admin');
-            session()->flash('successMsg', 'Amount has been add successfully to fund wallet');
-        }
-
-        $varimp = new ImportFund();
-        $varimp->memberid = $memberid;
-        $varimp->amount = $amount;
-        $varimp->wallet_type = $wallet_type;
-        $varimp->orderid = rand(10000, 99999);
-        $varimp->txnid = 'NA';
-        $varimp->type = 'Add';
-        $varimp->added_by = 'Admin';
-        $varimp->status = 'Approved';
-        $varimp->mode = 'Manual';
-        $varimp->save();
-
-        return redirect()->back();
+        return $this->processAdminP2pFund($request, 'Add');
     }
 
     public function deductFunds()
@@ -946,66 +978,70 @@ class AdminController extends Controller
 
     public function deductMemFunds(Request $request)
     {
+        return $this->processAdminP2pFund($request, 'Deduct');
+    }
+
+    /**
+     * Add or deduct Admin manual funds strictly on Master accounts' p2p_wallet.
+     */
+    private function processAdminP2pFund(Request $request, string $action)
+    {
         $request->validate([
-            'memberid' => 'required',
-            'amount' => 'required|min:0|max:7'
+            'memberid' => 'required|string',
+            'wallet_type' => 'required|in:Fund Wallet',
+            'amount' => 'required|numeric|gt:0',
         ]);
-        $memberid = $request->post('memberid');
-        $amount = $request->post('amount');
-        $wallet_type = $request->post('wallet_type');
-        $var = MemberDetail::where('memberid', $memberid)->first();
-        if (!$var) {
-            session()->flash('failedMsg', 'Entered Memberid is not Available. Please change memberid');
-            return redirect()->back();
-        }
-        // if ($var->status != 'Active') {
-        //     session()->flash('failedMsg', 'Entered Memberid is not Active. Please change memberid');
-        //     return redirect()->back();
-        // }
-        if ($amount < 0) {
-            session()->flash('failedMsg', 'Invalid Input Entered');
-            return redirect()->back();
-        }
 
-        if ($wallet_type == 'Wallet') {
+        $memberid = trim((string) $request->post('memberid'));
+        $wallet_type = 'Fund Wallet';
+        $amount = (float) $request->post('amount');
 
-            if ($amount > $var->wallet) {
-                session()->flash('failedMsg', 'Deduction amount can not be greater than available balance');
-                return redirect()->back();
+        $outcome = DB::transaction(function () use ($memberid, $wallet_type, $amount, $action) {
+            $var = MemberDetail::where('memberid', $memberid)->lockForUpdate()->first();
+            if (!$var) {
+                return ['ok' => false, 'message' => 'Entered Memberid is not Available. Please change memberid'];
             }
-            $wallet = $var->wallet;
-            $var->wallet -= $amount;
+
+            if (strtolower((string) $var->member_type) !== 'master') {
+                return ['ok' => false, 'message' => 'Only Master Member ID is allowed. Slave IDs cannot add or deduct funds.'];
+            }
+
+            $walletBefore = (float) $var->p2p_wallet;
+            if ($action === 'Deduct' && $amount > $walletBefore) {
+                return ['ok' => false, 'message' => 'Deduction amount can not be greater than available P2P wallet balance'];
+            }
+
+            if ($action === 'Add') {
+                $var->p2p_wallet = $walletBefore + $amount;
+                $transferType = 'debit';
+                $ledgerNote = '$ ' . $amount . ' has been transferred to your P2P wallet by Admin';
+                $successMsg = 'Amount has been added successfully to P2P wallet';
+            } else {
+                $var->p2p_wallet = $walletBefore - $amount;
+                $transferType = 'credit';
+                $ledgerNote = '$ ' . $amount . ' has been deducted from your P2P wallet by Admin';
+                $successMsg = 'Amount has been deducted successfully from P2P wallet';
+            }
             $var->save();
 
-            walletTransfer($memberid, $amount, 'credit', $wallet, 'Fund Transfer', '$ ' . $amount . ' has been transferred to your wallet by Admin');
+            walletTransfer($memberid, $amount, $transferType, $walletBefore, 'Fund Transfer', $ledgerNote);
 
-            session()->flash('successMsg', 'Amount has been deducted successfully from Member Wallet');
-        } elseif ($wallet_type == 'Fund Wallet') {
-            if ($amount > $var->p2p_wallet) {
-                session()->flash('failedMsg', 'Deduction amount can not be greater than available balance');
-                return redirect()->back();
-            }
-            $wallet = $var->p2p_wallet;
-            $var->p2p_wallet -= $amount;
-            $var->save();
+            $varimp = new ImportFund();
+            $varimp->memberid = $memberid;
+            $varimp->amount = $amount;
+            $varimp->wallet_type = $wallet_type;
+            $varimp->orderid = rand(10000, 99999);
+            $varimp->txnid = 'NA';
+            $varimp->type = $action;
+            $varimp->added_by = 'Admin';
+            $varimp->status = 'Approved';
+            $varimp->mode = 'Manual';
+            $varimp->save();
 
-            walletTransfer($memberid, $amount, 'credit', $wallet, 'Fund Transfer', '$ ' . $amount . ' has been transferred to your wallet by Admin');
+            return ['ok' => true, 'message' => $successMsg];
+        });
 
-            session()->flash('successMsg', 'Amount has been deducted successfully from fund wallet');
-        }
-
-        $varimp = new ImportFund();
-        $varimp->memberid = $memberid;
-        $varimp->amount = $amount;
-        $varimp->wallet_type = $wallet_type;
-        $varimp->orderid = rand(10000, 99999);
-        $varimp->txnid = 'NA';
-        $varimp->type = 'Deduct';
-        $varimp->added_by = 'Admin';
-        $varimp->status = 'Approved';
-        $varimp->mode = 'Manual';
-        $varimp->save();
-
+        session()->flash($outcome['ok'] ? 'successMsg' : 'failedMsg', $outcome['message']);
         return redirect()->back();
     }
 
