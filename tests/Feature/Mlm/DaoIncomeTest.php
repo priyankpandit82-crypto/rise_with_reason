@@ -6,6 +6,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\DaoController;
 use App\Http\Controllers\MemberDetailController;
 use App\Models\DaoIncome;
+use App\Models\PackageDetail;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -130,5 +131,80 @@ class DaoIncomeTest extends MlmTestCase
         $this->assertStringContainsString('DAO Income', $adminDashHtml);
         $this->assertStringContainsString('$20.00', $adminDashHtml);
         $this->assertStringContainsString('admin/incomes/dao-incomes', $adminDashHtml);
+        $this->assertStringContainsString('DAO Section', $adminDashHtml);
+        $this->assertStringContainsString('admin/dao/dao-activation', $adminDashHtml);
+    }
+
+    public function test_admin_dao_activation_lists_only_dao_packages_and_sidebar_separates_dao_section(): void
+    {
+        $daoMember = $this->makeMember([
+            'memberid' => 'DAOACT01',
+            'name' => 'DAO Activator',
+            'status' => 'Active',
+        ]);
+        $normalMember = $this->makeMember([
+            'memberid' => 'NRMACT01',
+            'name' => 'Normal Activator',
+            'status' => 'Active',
+        ]);
+
+        $daoPkg = new PackageDetail();
+        $daoPkg->txn_date = now();
+        $daoPkg->order_id = 'DAO000001';
+        $daoPkg->memberid = $daoMember->memberid;
+        $daoPkg->package = 'DAO';
+        $daoPkg->package_type = 'DAO';
+        $daoPkg->package_value = 1250;
+        $daoPkg->payment_mode = 'Fund Wallet';
+        $daoPkg->status = 'Active';
+        $daoPkg->save();
+
+        $normalPkg = new PackageDetail();
+        $normalPkg->txn_date = now();
+        $normalPkg->order_id = 'NRM000001';
+        $normalPkg->memberid = $normalMember->memberid;
+        $normalPkg->package = '100';
+        $normalPkg->package_type = 'Normal';
+        $normalPkg->package_value = 100;
+        $normalPkg->payment_mode = 'Fund Wallet';
+        $normalPkg->status = 'Active';
+        $normalPkg->save();
+
+        $html = (new AdminController())->daoActivation(Request::create('/admin/dao/dao-activation', 'GET'))->render();
+        $this->assertStringContainsString('DAO Activation Details', $html);
+        $this->assertStringContainsString('DAOACT01', $html);
+        $this->assertStringContainsString('DAO Activator', $html);
+        $this->assertStringContainsString('1,250.00', $html);
+        $this->assertStringNotContainsString('NRMACT01', $html);
+
+        $sidebar = view('admin.include.sidebar')->render();
+        $daoSectionPos = strpos($sidebar, 'DAO Section');
+        $incomeSectionPos = strpos($sidebar, 'Income Section');
+        $this->assertNotFalse($daoSectionPos);
+        $this->assertNotFalse($incomeSectionPos);
+
+        $daoSectionSlice = substr($sidebar, $daoSectionPos, $incomeSectionPos - $daoSectionPos);
+        $incomeSectionSlice = substr($sidebar, $incomeSectionPos);
+        $this->assertStringContainsString('admin/dao/dao-members', $daoSectionSlice);
+        $this->assertStringContainsString('admin/dao/dao-activation', $daoSectionSlice);
+        $this->assertStringContainsString('admin/incomes/dao-incomes', $daoSectionSlice);
+        $this->assertStringNotContainsString('admin/incomes/dao-incomes', $incomeSectionSlice);
+
+        // Admin DAO Members lists strictly members where dao_status == 1
+        $daoMember->dao_status = 1;
+        $daoMember->dao_package = 1250;
+        $daoMember->dao_self_biz = 1250;
+        $daoMember->dao_team_biz = 2500;
+        $daoMember->save();
+
+        $normalMember->dao_status = 0;
+        $normalMember->save();
+
+        $membersHtml = (new AdminController())->daoMembers(Request::create('/admin/dao/dao-members', 'GET'))->render();
+        $this->assertStringContainsString('DAO Members', $membersHtml);
+        $this->assertStringContainsString('DAOACT01', $membersHtml);
+        $this->assertStringContainsString('DAO Activator', $membersHtml);
+        $this->assertStringContainsString('2,500.00', $membersHtml);
+        $this->assertStringNotContainsString('NRMACT01', $membersHtml);
     }
 }

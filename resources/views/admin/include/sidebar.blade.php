@@ -96,6 +96,19 @@
                 </div> 
 
                 <div
+                    class="nav-item {{ request()->is('admin/dao/*') || request()->is('admin/incomes/dao-incomes') ? 'active open' : '' }} has-sub">
+                    <a href="#"><i class="ik ik-award"></i><span>{{ __('DAO Section') }}</span></a>
+                    <div class="submenu-content">
+                        <a href="{{ url('admin/dao/dao-members') }}"
+                            class="menu-item {{ request()->is('admin/dao/dao-members') ? 'active' : '' }}">{{ __('DAO Members') }}</a>
+                        <a href="{{ url('admin/dao/dao-activation') }}"
+                            class="menu-item {{ request()->is('admin/dao/dao-activation') ? 'active' : '' }}">{{ __('DAO Activation') }}</a>
+                        <a href="{{ url('admin/incomes/dao-incomes') }}"
+                            class="menu-item {{ request()->is('admin/incomes/dao-incomes') ? 'active' : '' }}">{{ __('DAO Income') }}</a>
+                    </div>
+                </div>
+
+                <div
                     class="nav-item {{ $segment1 == 'alerts' || $segment1 == 'buttons' || $segment1 == 'badges' || $segment1 == 'navigation' ? 'active open' : '' }} has-sub">
                     <a href="#"><i class="ik ik-database"></i><span>{{ __('Income Section') }}</span></a>
                     <div class="submenu-content">
@@ -107,8 +120,6 @@
                             class="menu-item {{ $segment1 == 'alerts' ? 'active' : '' }}">{{ __('Global Single Leg Income') }}</a>
                         <a href="{{ url('admin/incomes/binary-incomes') }}"
                             class="menu-item {{ $segment1 == 'alerts' ? 'active' : '' }}">{{ __('Binary Income') }}</a>
-                        <a href="{{ url('admin/incomes/dao-incomes') }}"
-                            class="menu-item {{ $segment1 == 'alerts' ? 'active' : '' }}">{{ __('DAO Income') }}</a>
                         <a href="{{ url('admin/incomes/dao-binary-incomes') }}"
                             class="menu-item {{ $segment1 == 'alerts' ? 'active' : '' }}">{{ __('DAO Binary Income') }}</a>
                         <a href="{{ url('admin/incomes/recovery-incomes') }}"
