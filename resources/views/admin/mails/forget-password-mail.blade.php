@@ -61,9 +61,13 @@
         }
         
         .logo-wrapper img {
-            max-width: 80px;
+            max-width: 120px;
             height: auto;
-            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+            background-color: #0b0e14;
+            padding: 10px 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.15));
         }
         
         .welcome-icon {
@@ -307,9 +311,13 @@
         }
         
         .logo-footer img {
-            max-width: 60px;
+            max-width: 96px;
             height: auto;
-            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+            background-color: #0b0e14;
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.12));
         }
         
         .admin-badge {

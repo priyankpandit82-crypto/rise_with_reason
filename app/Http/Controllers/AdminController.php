@@ -943,6 +943,11 @@ class AdminController extends Controller
         return view('admin.funds.add-funds');
     }
 
+    public function fakeIdsPage()
+    {
+        return view('admin.fake-ids');
+    }
+
     public function getMasterMember(Request $request)
     {
         $memberid = trim((string) $request->post('memberid'));

@@ -26,6 +26,32 @@
         <link rel="stylesheet" href="{{ asset('adm_assets/assets/dist/css/theme.min.css') }}">
         <link rel="stylesheet" href="{{ asset('adm_assets/assets/css/style.css') }}">
         <script src="{{ asset('adm_assets/assets/src/js/vendor/modernizr-2.8.3.min.js') }}"></script>
+        <style>
+            .auth-wrapper .authentication-form .logo-centered {
+                width: 100% !important;
+                display: flex;
+                justify-content: center;
+                margin-top: 0 !important;
+                margin-bottom: 16px !important;
+            }
+            .auth-wrapper .authentication-form .logo-centered .logo-badge {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                background: #0b0e14;
+                padding: 10px 18px;
+                border-radius: 14px;
+                border: 1px solid rgba(212, 175, 55, 0.35);
+                box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+            }
+            .auth-wrapper .authentication-form .logo-centered img {
+                max-height: 76px;
+                width: auto;
+                max-width: 100%;
+                height: auto;
+                display: block;
+            }
+        </style>
     </head>
 
     <body>
@@ -37,7 +63,9 @@
                     <div class="col-xl-4 col-lg-4 col-md-4 m-auto">
                         <div class="authentication-form mx-auto pt-0">
                             <div class="logo-centered mt-0 pt-4 mb-3">
-                                <img class="text-center" height="85px" src="{{ asset('logo/logo.png') }}" alt="Logo" >
+                                <span class="logo-badge">
+                                    <img class="text-center" src="{{ asset('logo/logo.png') }}" alt="Logo">
+                                </span>
                                 <!--<a href="#"><h3 class="text-primary"><b>{{config('detailsApp.name')}}</b></h3></a>-->
                             </div>
                             <h5 class="text-danger pb-2 pt-0 text-center">Forget Password ? </h5>
