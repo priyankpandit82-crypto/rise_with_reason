@@ -7,7 +7,6 @@ use App\Models\DailyIncome;
 use App\Models\SingleLegIncome;
 use App\Models\DirectIncome;
 use App\Models\IbIncome;
-use App\Models\SingleLegIncome;
 use App\Models\StakingIncome;
 use App\Models\SpecialTradingBonus;
 use App\Models\AddonBonusIncome;

@@ -7,7 +7,6 @@ use App\Models\FundRequest;
 use App\Models\IbIncome;
 use App\Models\SingleLegIncome;
 use App\Models\SpecialTradingBonus;
-use App\Models\SingleLegIncome;
 use App\Models\AddonBonusIncome;
 use App\Models\DashMessage;
 use App\Models\DirectIncome;
