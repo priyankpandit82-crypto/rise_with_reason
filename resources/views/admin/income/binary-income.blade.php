@@ -40,12 +40,14 @@
                                     <tr>
                                         <th>{{ __('S.No') }}</th>
                                         <th>{{ __('Memberid') }}</th>
-                                        <th>{{ __('Left biz') }}</th>
-                                        <th>{{ __('Right biz') }}</th>
+                                        <th>{{ __('Left New') }}</th>
+                                        <th>{{ __('Total Left') }}</th>
+                                        <th>{{ __('Right New') }}</th>
+                                        <th>{{ __('Total Right') }}</th>
                                         <th>{{ __('Matching') }}</th>
+                                        <th>{{ __('Total Amount') }}</th>
+                                        <th>{{ __('Flushout') }}</th>
                                         <th>{{ __('Amount') }}</th>
-                                        <th>{{ __('Forward_Left') }}</th>
-                                        <th>{{ __('Forward_Right') }}</th>
                                         <th>{{ __('Status') }}</th>
                                     </tr>
                                 </thead>
@@ -56,12 +58,14 @@
                                         <tr>
                                             <td>{{ $i }}</td>
                                             <td>{{ data_get($list, 'memberid') }}</td>
+                                            <td>$ {{ number_format((float) data_get($list, 'left_new', 0), 2) }}</td>
                                             <td>$ {{ number_format((float) data_get($list, 'total_left', 0), 2) }}</td>
+                                            <td>$ {{ number_format((float) data_get($list, 'right_new', 0), 2) }}</td>
                                             <td>$ {{ number_format((float) data_get($list, 'total_right', 0), 2) }}</td>
                                             <td>$ {{ number_format((float) data_get($list, 'matching', 0), 2) }}</td>
+                                            <td>$ {{ number_format((float) data_get($list, 'total_amount', 0), 2) }}</td>
+                                            <td>$ {{ number_format((float) data_get($list, 'flushout', 0), 2) }}</td>
                                             <td>$ {{ number_format((float) data_get($list, 'amount', 0), 2) }}</td>
-                                            <td>$ {{ number_format((float) data_get($list, 'forward_left', 0), 2) }}</td>
-                                            <td>$ {{ number_format((float) data_get($list, 'forward_right', 0), 2) }}</td>
                                             <td>
                                                 @if ($rowStatus == 'Paid')
                                                     <label class="btn btn-sm btn-success">{{ $rowStatus }}</label>

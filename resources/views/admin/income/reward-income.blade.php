@@ -45,10 +45,8 @@
                                         <th>{{ __('Date') }}</th>
                                         <th>{{ __('Member ID') }}</th>
                                         <th>{{ __('Rank') }}</th>
-                                        <th>{{ __('Reward Status') }}</th>
                                         <th>{{ __('Matching Biz') }}</th>
                                         <th>{{ __('Amount') }}</th>
-                                        <th>{{ __('Type') }}</th>
                                         <th>{{ __('Status') }}</th>
                                     </tr>
                                 </thead>
@@ -60,10 +58,8 @@
                                             <td>{{ date('d-m-Y', strtotime($list['created_at'])) }}</td>
                                             <td>{{ $list['memberid'] }}</td>
                                             <td>{{ $list['rank'] }}</td>
-                                            <td>{{ $list['reward_status'] }}</td>
                                             <td>$ {{ number_format($list['team_biz'], 2) }}</td>
                                             <td>$ {{ number_format($list['amount'], 2) }}</td>
-                                            <td>{{ $list['type'] }}</td>
                                             <td>
                                                 @if ($list['status'] == 'Paid')
                                                     <label class="btn btn-sm btn-success">{{ $list['status'] }}</label>
