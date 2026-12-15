@@ -714,12 +714,7 @@ class AdminController extends Controller
         );
     }
 
-    public function daoBinaryIncomes(Request $request)
-    {
-        return view('admin.income.dao-binary-income')->with(
-            $this->fetchOptionalIncomeTable('dao_binary_incomes', $request)
-        );
-    }
+    
 
     public function daoIncomes(Request $request)
     {

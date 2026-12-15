@@ -100,7 +100,6 @@ Route::group(['prefix' => 'admin', 'middleware' => 'AdminAuth'], function () {
   Route::get('/incomes/direct-incomes', [AdminController::class, 'directIncomes']);
   Route::get('/incomes/global-single-leg-incomes', [AdminController::class, 'globalSingleLegIncomes']);
   Route::get('/incomes/binary-incomes', [AdminController::class, 'binaryIncomes']);
-  Route::get('/incomes/dao-binary-incomes', [AdminController::class, 'daoBinaryIncomes']);
   Route::get('/incomes/dao-incomes', [AdminController::class, 'daoIncomes']);
   Route::get('/dao/dao-members', [AdminController::class, 'daoMembers']);
   Route::get('/dao/dao-activation', [AdminController::class, 'daoActivation']);
@@ -176,7 +175,7 @@ Route::post('/memretrivePassword', [MemberDetailController::class, 'memretrivePa
 Route::group(['prefix' => 'member', 'middleware' => 'MemberAuth'], function () {
 
   Route::get('/dashboard', [MemberDetailController::class, 'dashboard']);
-  Route::get('/retopup-id-lookup', [MemberDetailController::class, 'retopupIdLookup'])->name('retopupIdLookup');
+  // Route::get('/retopup-id-lookup', [MemberDetailController::class, 'retopupIdLookup'])->name('retopupIdLookup');
   Route::get('/logout', [MemberDetailController::class, 'logout']);
 
   Route::get('/trading/arbitrage-trading', [MemberDetailController::class, 'trading']);
@@ -255,7 +254,6 @@ Route::group(['prefix' => 'member', 'middleware' => 'MemberAuth'], function () {
   Route::get('/dao-activation', [DaoController::class, 'daoActivation']);
   Route::get('/dao/dao-topup', [DaoController::class, 'daoTopup']);
   Route::get('/dao/dao-income', [DaoController::class, 'daoIncome']);
-  Route::get('/dao/binary-incomes', [DaoController::class, 'daoBinaryIncomes']);
   // Route::get('/dao/compounding-income', [DaoController::class, 'compoundingIncome']);
   Route::get('/dao/dao-details', [DaoController::class, 'daoDetails']);
   Route::get('/dao/break-dao/{id}', [DaoController::class, 'daoBreak']);

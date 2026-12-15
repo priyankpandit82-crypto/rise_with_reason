@@ -123,14 +123,11 @@
                             class="menu-item {{ $segment1 == 'alerts' ? 'active' : '' }}">{{ __('Global Single Leg Income') }}</a>
                         <a href="{{ url('admin/incomes/binary-incomes') }}"
                             class="menu-item {{ $segment1 == 'alerts' ? 'active' : '' }}">{{ __('Binary Income') }}</a>
-                        <a href="{{ url('admin/incomes/dao-binary-incomes') }}"
-                            class="menu-item {{ $segment1 == 'alerts' ? 'active' : '' }}">{{ __('DAO Binary Income') }}</a>
+                       
                         <a href="{{ url('admin/incomes/recovery-incomes') }}"
                             class="menu-item {{ $segment1 == 'alerts' ? 'active' : '' }}">{{ __('Recovery Income') }}</a>
                         <a href="{{ url('admin/incomes/reward-incomes') }}"
                             class="menu-item {{ $segment1 == 'alerts' ? 'active' : '' }}">{{ __('Reward Income') }}</a>
-                        {{-- <a href="{{ url('admin/incomes/direct-incomes') }}"
-                            class="menu-item {{ $segment1 == 'alerts' ? 'active' : '' }}">{{ __('Direct Income') }}</a> --}}
                         <!--<a href="{{ url('admin/incomes/monthly-roi-incomes') }}"-->
                         <!--    class="menu-item {{ $segment1 == 'alerts' ? 'active' : '' }}">{{ __('Monthly ROI Income') }}</a>-->
                     </div>

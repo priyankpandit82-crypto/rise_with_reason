@@ -977,7 +977,7 @@
                         <!-- End::slide -->
 
                         <!-- Start::slide -->
-                        <li class="slide">
+                        {{-- <li class="slide">
                             <a href="{{ url('/member/retopup-id-lookup') }}" class="side-menu__item">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon"
                                     viewBox="0 0 256 256">
@@ -991,7 +991,7 @@
                                 </svg>
                                 <span class="side-menu__label">Re-topup ID Lookup</span>
                             </a>
-                        </li>
+                        </li> --}}
                         <!-- End::slide -->
 
                         <!-- Start::slide -->
@@ -1163,10 +1163,7 @@
                                     <a href="{{ url('/member/dao/dao-income') }}" class="side-menu__item">DAO
                                         Income</a>
                                 </li>
-                                <li class="slide">
-                                    <a href="{{ url('/member/dao/binary-incomes') }}" class="side-menu__item">DAO
-                                        Binary Income</a>
-                                </li>
+                             
 
                             </ul>
                         </li>

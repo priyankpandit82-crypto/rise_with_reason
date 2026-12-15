@@ -44,18 +44,7 @@ class DaoController extends Controller
         return $this->daoIncome();
     }
 
-    public function daoBinaryIncomes()
-    {
-        $memberid = session('MEMBER_ID');
-        $result['data'] = MemberDetail::where('memberid', $memberid)->first();
-        $result['binaryData'] = Schema::hasTable('dao_binary_incomes')
-            ? DB::table('dao_binary_incomes')
-                ->where('memberid', $memberid)
-                ->orderByDesc(Schema::hasColumn('dao_binary_incomes', 'closing_date') ? 'closing_date' : 'created_at')
-                ->get()
-            : collect();
-        return view('member.dao.dao-binary-incomes')->with($result);
-    }
+ 
 
     // public function createStaking(Request $request, PackageService $packageService)
     // {
