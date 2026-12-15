@@ -88,8 +88,8 @@ function capping($memberid)
 
     $biz = $var['self_biz'];
     $dao_sum = PackageDetail::where('memberid', $memberid)
-        ->get()
-        ->sum('package_amount');
+        ->whereIn('package_type', ['Activation', 'Upgrade Activation'])
+        ->sum('package_value');
 
     if ($var['dao_status'] == 0) {
         $cap = $biz * 3;

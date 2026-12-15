@@ -135,6 +135,7 @@ class StakingController extends Controller
             // Create investment
             $staking = new PackageDetail();
             $staking->memberid = $memberid;
+            $staking->masterid = $memberid;
             $staking->package = $amount;
             $staking->package_value = $amount;
             $staking->package_type = 'Activaction';

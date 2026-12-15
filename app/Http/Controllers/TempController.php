@@ -226,7 +226,9 @@ class TempController extends Controller
                             'Single Leg Income',
                             'Single Leg Income Amount Added into Master Wallet from Slave ID ' . $memberid
                         );
+
                     }
+                    
 
                 }
             }

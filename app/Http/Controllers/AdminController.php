@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Admin;
 use App\Models\FundRequest;
 use App\Models\IbIncome;
+use App\Models\SingleLegIncome;
 use App\Models\SpecialTradingBonus;
 use App\Models\AddonBonusIncome;
 use App\Models\DashMessage;
@@ -699,9 +700,16 @@ class AdminController extends Controller
 
     public function globalSingleLegIncomes(Request $request)
     {
-        return view('admin.income.global-single-leg-income')->with(
-            $this->fetchOptionalIncomeTable('global_single_leg_incomes', $request)
-        );
+        // return view('admin.income.global-single-leg-income')->with(
+        //     $this->fetchOptionalIncomeTable('global_single_leg_incomes', $request)
+        // );
+
+
+        $query = SingleLegIncome::query();
+        $filter = $this->applyAdminDateFilter($query, $request, 'created_at');
+        $result['sdata'] = $filter['query']->orderby('created_at', 'DESC')->get();
+        $result['filterData'] = $filter['filterData'];
+        return view('admin.income.global-single-leg-income')->with($result);
     }
 
     public function binaryIncomes(Request $request)

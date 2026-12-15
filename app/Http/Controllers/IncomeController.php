@@ -6,6 +6,7 @@ use App\Models\BinaryIncome;
 use App\Models\DailyIncome;
 use App\Models\DirectIncome;
 use App\Models\IbIncome;
+use App\Models\SingleLegIncome;
 use App\Models\StakingIncome;
 use App\Models\SpecialTradingBonus;
 use App\Models\AddonBonusIncome;
@@ -58,7 +59,7 @@ class IncomeController extends Controller
     public function globalSingleLegIncomes()
     {
         $memberid = session('MEMBER_ID');
-        $result['data'] = MemberDetail::where('memberid', $memberid)->first();
+        $result['data'] = SingleLegIncome::where('memberid', $memberid)->first();
         $result['singleLegData'] = $this->fetchMemberIncomeRows('global_single_leg_incomes', $memberid);
         return view('member.income.global-single-leg-incomes')->with($result);
     }
