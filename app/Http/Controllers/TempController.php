@@ -400,7 +400,7 @@ class TempController extends Controller
 
     private function monthlyCTO()
     {
-        $start = date('Y-m-01 00:01:00', strtotime('last Month'));
+        $start = date('Y-m-01 00:00:00', strtotime('last Month'));
         $last = date('Y-m-t 23:59:59', strtotime('last Month'));
         $count = PackageDetail::whereBetween('created_at', [$start, $last])->count();
         return $count * 2;
@@ -408,20 +408,40 @@ class TempController extends Controller
 
     public function daoIncomeDis()
     {
-        
         $cto = $this->monthlyCTO();
         $members = MemberDetail::where([['status', 'Active'], ['dao_status', 1]])->get();
         $membersCount = count($members);
-        if ($cto > 0 && $membersCount > 0) {
-            $total_amount = $cto / 100 * 5;
-            $amount = $total_amount / $membersCount;
-            foreach ($members as $value) {
-                $memberid = $value->memberid;
-                $capping = capping($memberid);
-                $achieved = Income3xachieved($memberid);
-                $balance = $capping - $achieved;
-                $amount = $balance <= $amount ? $balance : $amount;
 
+        if ($cto <= 0 || $membersCount <= 0) {
+            return;
+        }
+
+        $total_amount = ($cto / 100) * 5;
+        $perMemberAmount = $total_amount / $membersCount;
+        $now = Carbon::now();
+
+        foreach ($members as $value) {
+            $memberid = $value->memberid;
+
+            // Monthly duplicate payout guard
+            $alreadyPaid = DaoIncome::where('memberid', $memberid)
+                ->whereYear('created_at', $now->year)
+                ->whereMonth('created_at', $now->month)
+                ->exists();
+            if ($alreadyPaid) {
+                continue;
+            }
+
+            $capping = capping($memberid);
+            $achieved = Income3xachieved($memberid);
+            $balance = $capping - $achieved;
+            $amount = $balance <= $perMemberAmount ? $balance : $perMemberAmount;
+
+            if ($amount <= 0) {
+                continue;
+            }
+
+            DB::transaction(function () use ($value, $memberid, $cto, $membersCount, $total_amount, $amount) {
                 $insert = new DaoIncome();
                 $insert->memberid = $memberid;
                 $insert->monthly_cto = $cto;
@@ -433,11 +453,12 @@ class TempController extends Controller
                 $insert->save();
 
                 // Master ID find
-                $master = MemberDetail::where('memberid', $value->masterid)->first();
+                $master = MemberDetail::where('memberid', $value->masterid)
+                    ->lockForUpdate()
+                    ->first();
 
                 // Master wallet mein income add
-                if ($amount > 0 && $master) {
-
+                if ($master) {
                     $wallet = $master->wallet;
                     $master->wallet += $amount;
                     $master->save();
@@ -451,9 +472,8 @@ class TempController extends Controller
                         'DAO Income amount has been transferred into Master wallet from Slave ID ' . $memberid
                     );
                 }
-            }
+            });
         }
-
     }
 
 

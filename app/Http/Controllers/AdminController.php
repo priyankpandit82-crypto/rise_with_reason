@@ -635,7 +635,7 @@ class AdminController extends Controller
 
     public function activactionDetails(Request $request)
     {
-        $query = PackageDetail::query();
+        $query = PackageDetail::whereIn('package_type', ['Activaction', 'Activation', 'Upgrade Activaction', 'Upgrade Activation']);
         $filter = $this->applyAdminDateFilter($query, $request, 'invest_date');
         $result['sdata'] = $filter['query']->orderby('created_at', 'DESC')->get();
         $result['filterData'] = $filter['filterData'];

@@ -31,10 +31,7 @@ class StakingController extends Controller
         $memberid = session('MEMBER_ID');
         $result['data'] = MemberDetail::where('memberid', $memberid)->first();
         $result['sdata'] = PackageDetail::where('memberid', $result['data']['memberid'])
-            ->where(function ($query) {
-                $query->where('package_type', '!=', 'DAO')
-                    ->orWhereNull('package_type');
-            })
+            ->whereIn('package_type', ['Activaction', 'Activation', 'Upgrade Activaction', 'Upgrade Activation'])
             ->orderby('created_at', 'desc')
             ->get();
         return view('member.staking.staking-details')->with($result);

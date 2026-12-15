@@ -144,6 +144,7 @@ class DaoController extends Controller
 
             $pkg = new PackageDetail();
             $pkg->memberid = $memberid;
+            $pkg->masterid = $memberid;
             $pkg->package = $amount;
             $pkg->package_type = 'DAO Activation';
             $pkg->package_value = (int) $amount;
