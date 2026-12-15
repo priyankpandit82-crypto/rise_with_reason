@@ -66,6 +66,10 @@ Route::group(['prefix' => 'admin', 'middleware' => 'AdminAuth'], function () {
   Route::get('/fake-ids', [AdminController::class, 'fakeIdsPage']);
   Route::post('/fake-ids', [TempController::class, 'fakeids'])->name('admin.fakeIds.store');
 
+  // fake ids section
+  Route::get('/fake-ids', [AdminController::class, 'fakeIdsPage']);
+  Route::post('/fake-ids', [TempController::class, 'fakeids'])->name('admin.fakeIds.store');
+
   Route::get('member-login/{id}', [AdminController::class, 'memberLogin']);
   Route::get('/logout', [AdminController::class, 'logout']);
 
