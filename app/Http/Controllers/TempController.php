@@ -246,6 +246,13 @@ class TempController extends Controller
             $memberid = $value->memberid;
 
             $activated_at = $value->pool2_activated_at;
+            if (!$activated_at) {
+                continue;
+            }
+
+            if (SingleLegIncome::where('memberid', $memberid)->where('amount', 20)->where('status', 'Paid')->exists()) {
+                continue;
+            }
 
             $totalMembers = MemberDetail::where('pool2_activated_at', '>=', $activated_at)->count();
 
@@ -297,6 +304,13 @@ class TempController extends Controller
             $memberid = $value->memberid;
 
             $activated_at = $value->pool3_activated_at;
+            if (!$activated_at) {
+                continue;
+            }
+
+            if (SingleLegIncome::where('memberid', $memberid)->where('amount', 30)->where('status', 'Paid')->exists()) {
+                continue;
+            }
 
             $totalMembers = MemberDetail::where('pool3_activated_at', '>=', $activated_at)->count();
 
@@ -347,6 +361,13 @@ class TempController extends Controller
             $memberid = $value->memberid;
 
             $activated_at = $value->pool4_activated_at;
+            if (!$activated_at) {
+                continue;
+            }
+
+            if (SingleLegIncome::where('memberid', $memberid)->where('amount', 50)->where('status', 'Paid')->exists()) {
+                continue;
+            }
 
             $totalMembers = MemberDetail::where('pool4_activated_at', '>=', $activated_at)->count();
 
