@@ -8,6 +8,7 @@ use App\Models\MemberDetail;
 use App\Models\NowpaymentsPayment;
 use App\Models\PaymentData;
 use App\Models\PaymentDetail;
+use App\Models\Setting;
 use App\Models\WalletTransfer;
 use App\Models\SetRate;
 use Illuminate\Support\Str;

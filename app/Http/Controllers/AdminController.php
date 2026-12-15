@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Admin;
 use App\Models\FundRequest;
 use App\Models\IbIncome;
+use App\Models\SingleLegIncome;
 use App\Models\SpecialTradingBonus;
 use App\Models\SingleLegIncome;
 use App\Models\AddonBonusIncome;
