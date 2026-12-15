@@ -47,7 +47,9 @@ function binary_biz_update($memberid, $placementid, $position, $value)
             $query = MemberDetail::where('memberid', $placementid)->first();
             $query->left_amount += $value;
             $query->left_balance += $value;
-            // $query->monthly_left +=  $value;
+            if ($value == 1250) {
+                $query->dao_left += $value;
+            }
             $query->save();
             $position = $query->position;
             $placementid = $query->placementid;
@@ -55,7 +57,9 @@ function binary_biz_update($memberid, $placementid, $position, $value)
             $query = MemberDetail::where('memberid', $placementid)->first();
             $query->right_amount += $value;
             $query->right_balance += $value;
-            // $query->monthly_right +=  $value;
+            if ($value == 1250) {
+                $query->dao_right += $value;
+            }
             $query->save();
             $position = $query->position;
             $placementid = $query->placementid;
@@ -87,8 +91,8 @@ function capping($memberid)
     }
 
     $biz = $var['self_biz'];
-    $dao_sum = PackageDetail::where([['memberid', $memberid],['package_type', 'DAO Activation']])
-    ->sum('package_value');
+    $dao_sum = PackageDetail::where([['memberid', $memberid], ['package_type', 'DAO Activation']])
+        ->sum('package_value');
 
     if ($var['dao_status'] == 0) {
         $cap = $biz * 3;

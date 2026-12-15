@@ -149,6 +149,20 @@ class PoolService
                 'entry_amount' => (float) ($item['entry_amount'] ?? self::REBIRTH_ENTRY_AMOUNT),
             ]);
 
+            $poolActivationColumnMap = [
+                'V2' => 'pool2_activated_at',
+                'V3' => 'pool3_activated_at',
+                'V4' => 'pool4_activated_at',
+            ];
+            if (isset($poolActivationColumnMap[$code])) {
+                $activationCol = $poolActivationColumnMap[$code];
+                if (Schema::hasColumn('member_details', $activationCol)) {
+                    MemberDetail::where('memberid', $mid)
+                        ->whereNull($activationCol)
+                        ->update([$activationCol => now()]);
+                }
+            }
+
             if ($parent) {
                 $parent->filled_slots = (int) $parent->filled_slots + 1;
 

@@ -232,7 +232,7 @@ class TempController extends Controller
                         );
 
                     }
-                    
+
 
                 }
             }
@@ -577,7 +577,7 @@ class TempController extends Controller
             }
         }
     }
-    
+
     public function fakeids(Request $request)
     {
         set_time_limit(0);
@@ -630,21 +630,7 @@ class TempController extends Controller
         $poolService = app(\App\Services\PoolService::class);
         $now = now();
 
-        $createdIds = DB::transaction(function () use (
-            $sponsorid,
-            $sponsor,
-            $position,
-            $count,
-            $package_amount,
-            $passwordHash,
-            $hasMasterId,
-            $hasMemberType,
-            $hasPkgTxnDate,
-            $hasPkgOrderId,
-            $hasPkgPayMode,
-            $poolService,
-            $now
-        ) {
+        $createdIds = DB::transaction(function () use ($sponsorid, $sponsor, $position, $count, $package_amount, $passwordHash, $hasMasterId, $hasMemberType, $hasPkgTxnDate, $hasPkgOrderId, $hasPkgPayMode, $poolService, $now) {
             $ids = [];
 
             for ($i = 1; $i <= $count; $i++) {

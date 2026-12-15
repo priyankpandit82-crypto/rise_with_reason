@@ -141,6 +141,8 @@ class DaoController extends Controller
             }
 
             $sponsorid = $memUpdate->sponsorid;
+            $placementid = $memUpdate->placementid;
+            $position = $memUpdate->position;
 
             $pkg = new PackageDetail();
             $pkg->memberid = $memberid;
@@ -159,6 +161,7 @@ class DaoController extends Controller
             $memUpdate->save();
 
             dao_team_biz_update($sponsorid, $amount);
+            binary_biz_update($memberid, $placementid, $position, $amount);
 
             walletTransfer(
                 $memberid,
