@@ -10,6 +10,7 @@ use App\Models\StakingIncome;
 use App\Services\PackageService;
 use App\Services\PoolService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class StakingController extends Controller
@@ -135,6 +136,7 @@ class StakingController extends Controller
             // Create investment
             $staking = new PackageDetail();
             $staking->memberid = $memberid;
+            $staking->masterid = $memberid;
             $staking->package = $amount;
             $staking->package_value = $amount;
             $staking->package_type = 'Activaction';
@@ -345,57 +347,57 @@ class StakingController extends Controller
         }
 
         if (isset($memUpdate)) {
+            DB::transaction(function () use ($memUpdate, $memberid, $amount, $sponsorid, $selectedPosition, $placementid, $position) {
+                // Create investment
+                $staking = new PackageDetail();
+                $staking->memberid = $memberid;
+                $staking->package = $amount;
+                $staking->package_value = $amount;
+                $staking->package_type = 'Upgrade Activation';
+                $staking->status = 'Active';
+                $staking->save();
 
-            // Create investment
-            $staking = new PackageDetail();
-            $staking->memberid = $memberid;
-            $staking->package = $amount;
-            $staking->package_value = $amount;
-            $staking->package_type = 'Upgrade Activaction';
-            $staking->status = 'Active';
-            $staking->save();
+                $memid = userId();
+                $var = new MemberDetail();
+                $var->memberid = $memid;
+                $var->masterid = $memberid;
+                $var->sponsorid = $sponsorid;
+                $var->position = $selectedPosition;
+                $var->placementid = $memid;
+                $var->member_type = 'Slave';
+                $var->save();
 
-            $memid = userId();
-            $var = new MemberDetail();
-            $var->memberid = $memid;
-            $var->masterid = $memberid;
-            $var->sponsorid = $memberid;
-            $var->position = $selectedPosition;
-            $var->placementid = $memid;
-            $var->member_type = 'Slave';
-            $var->save();
+                updateUpline($sponsorid, $memid);
+                binary_count_update($memid, $sponsorid, $selectedPosition);
+                addPlacementId($memid, $sponsorid, $selectedPosition);
 
-            updateUpline($memberid, $memid);
-            binary_count_update($memid, $memberid, $selectedPosition);
-            addPlacementId($memid, $memberid, $selectedPosition);
+                if ($memUpdate->status == 'Temp') {
+                    $memUpdate->status = 'Active';
+                    $memUpdate->activated_at = now();
+                    updateDownline($sponsorid);
+                }
 
+                $memUpdate->package = $amount;
+                $memUpdate->self_biz += $amount;
+                $p2p_wallet = $memUpdate->p2p_wallet;
+                $memUpdate->p2p_wallet -= $amount;
+                $memUpdate->team_biz += $amount;
+                $memUpdate->save();
 
-            if ($memUpdate->status == 'Temp') {
-                $memUpdate->status = 'Active';
-                $memUpdate->activated_at = now();
-                updateDownline($sponsorid);
-            }
+                // // Existing income flow - keep as it is
+                binary_biz_update($memberid, $placementid, $position, $amount);
+                team_biz_update($sponsorid, $amount);
 
-            $memUpdate->package = $amount;
-            $memUpdate->self_biz += $amount;
-            $p2p_wallet = $memUpdate->p2p_wallet;
-            $memUpdate->p2p_wallet -= $amount;
-            $memUpdate->team_biz += $amount;
-            $memUpdate->save();
-
-            // // Existing income flow - keep as it is
-            binary_biz_update($memberid, $placementid, $position, $amount);
-            team_biz_update($sponsorid, $amount);
-
-            // Existing wallet transaction
-            walletTransfer(
-                $memberid,
-                $amount,
-                'credit',
-                $p2p_wallet,
-                'Upgrade Activaction',
-                'Member ' . $memberid . 'Upgrade Activaction ' . $amount . ' $ deducted from Fund wallet'
-            );
+                // Existing wallet transaction
+                walletTransfer(
+                    $memberid,
+                    $amount,
+                    'credit',
+                    $p2p_wallet,
+                    'Upgrade Activaction',
+                    'Member ' . $memberid . 'Upgrade Activaction ' . $amount . ' $ deducted from Fund wallet'
+                );
+            });
 
             session()->flash('successMsg', 'Your Upgrade Activaction has been created successfully.');
 

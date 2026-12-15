@@ -25,20 +25,97 @@
     <link rel="stylesheet" href="{{ asset('adm_assets/assets/dist/css/theme.min.css') }}">
     <link rel="stylesheet" href="{{ asset('adm_assets/assets/css/style.css') }}">
     <script src="{{ asset('adm_assets/assets/src/js/vendor/modernizr-2.8.3.min.js') }}"></script>
+    <style>
+        html,
+        body {
+            min-height: 100%;
+            margin: 0;
+            background: rgb(27, 27, 23);
+            overflow-x: hidden;
+        }
+
+        .auth-wrapper {
+            min-height: 100vh;
+            height: auto !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+            background: rgb(27, 27, 23);
+        }
+
+        .auth-wrapper .container-fluid,
+        .auth-wrapper .row {
+            width: 100%;
+            height: auto !important;
+            margin-left: 0;
+            margin-right: 0;
+        }
+
+        .auth-wrapper .authentication-form {
+            width: 100% !important;
+            max-width: 390px;
+            margin: 0 auto !important;
+            padding: 24px 26px !important;
+            border-radius: 10px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+        }
+
+        .auth-wrapper .authentication-form .logo-centered {
+            margin-top: 0 !important;
+            margin-bottom: 16px !important;
+            width: 100% !important;
+            display: flex;
+            justify-content: center;
+        }
+
+        .auth-wrapper .authentication-form .logo-centered a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #0b0e14;
+            padding: 10px 18px;
+            border-radius: 14px;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+        }
+
+        .auth-wrapper .authentication-form .logo-centered img {
+            max-height: 76px;
+            width: auto;
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .auth-wrapper .authentication-form .sign-btn {
+            margin-top: 18px !important;
+        }
+
+        @media (max-width: 575.98px) {
+            .auth-wrapper {
+                padding: 16px 12px;
+            }
+
+            .auth-wrapper .authentication-form {
+                padding: 20px 16px !important;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
 
     <div class="auth-wrapper">
-        <div class="container-fluid h-100">
-            <div class="row flex-row h-100">
-                <div class="col-xl-4 col-lg-4 col-md-4 m-auto ">
+        <div class="container-fluid px-0">
+            <div class="row flex-row justify-content-center">
+                <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-4 mx-auto px-0">
 
-                    <div class="authentication-form mx-auto mt-5">
+                    <div class="authentication-form mx-auto">
                         <div class="logo-centered">
                             <a href="{{ url('/admin') }}">
-                                <img style="height: 120px; width: 150" src="{{ asset('logo/logo.png') }}"
+                                <img src="{{ asset('logo/logo.png') }}"
                                     alt="{{ config('detailsApp.name') }}">
                             </a>
                         </div>
@@ -88,6 +165,36 @@
                                 <i class="ik ik-lock"></i>
                                 @error('password')
                                     <span class="invalid-feedback" role="alert">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
+                            <div class="form-group">
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text"
+                                            style="height: 40px; border-radius: 25px 0 0 25px; background: #f4f5f7; color: #141414; font-weight: 700; padding: 0 12px;">
+                                            {{ session('admin_str1') }} + {{ session('admin_str2') }} =
+                                        </span>
+                                    </div>
+                                    <input type="text"
+                                        class="form-control @error('login-captcha') is-invalid @enderror"
+                                        style="border-radius: 0; padding: 0 10px; height: 40px; min-width: 0;"
+                                        name="login-captcha" id="login-captcha"
+                                        placeholder="Enter Answer"
+                                        onkeypress="return event.charCode >= 48 && event.charCode <= 57"
+                                        required>
+                                    <div class="input-group-append">
+                                        <a href="{{ url('/admin') }}"
+                                            class="btn btn-custom text-white d-flex align-items-center justify-content-center"
+                                            style="width: auto; height: 40px; border-radius: 0 25px 25px 0; padding: 0 14px;"
+                                            title="Refresh Captcha">
+                                            <span class="fas fa-sync-alt"></span>
+                                        </a>
+                                    </div>
+                                </div>
+                                @error('login-captcha')
+                                    <span style="margin-top: .25rem;font-size: 80%;color: #dc3545;">
                                         <strong>{{ $message }}</strong>
                                     </span>
                                 @enderror

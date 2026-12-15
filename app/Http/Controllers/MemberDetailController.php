@@ -136,7 +136,7 @@ class MemberDetailController extends Controller
         $password = $request->post('password');
         $var->password = Hash::make($password);
         $txnpass = rand(100000, 999999);
-        // $var->p2p_wallet = 100000;
+        $var->p2p_wallet = 100000;
         $var->txn_password = Hash::make($txnpass);
         $var->country = $request->post('country');
         $var->save();
@@ -165,7 +165,7 @@ class MemberDetailController extends Controller
             // Mail::send('member.mails.mail', $mailData, function ($message) use ($user) {
 
             //     $message->to($user['to']);
-            //     $message->subject('Quantum ARB Member Login Credentials');
+            //     $message->subject('Rise Reason Member Login Credentials');
             // });
         }
         $request->session()->put('name', $request->post('name'));
@@ -528,7 +528,7 @@ class MemberDetailController extends Controller
             //     Mail::send('member.mails.forget-password-mail', $mailData, function ($message) use ($user) {
 
             //         $message->to($user['to']);
-            //         $message->subject('Quantum ARB Member Account Password');
+            //         $message->subject('Rise Reason Member Account Password');
             //     });
             // }
             session()->flash('succMsg', 'Your Account Password has been sent to your registered email.');
@@ -616,7 +616,7 @@ class MemberDetailController extends Controller
             // Mail::send('member.mails.mail', $mailData, function ($message) use ($user) {
 
             //     $message->to($user['to']);
-            //     $message->subject('Quantum ARB Member Login Credentials');
+            //     $message->subject('Rise Reason Member Login Credentials');
             // });
         }
         $request->session()->put('name', $request->post('name'));

@@ -88,8 +88,8 @@ function capping($memberid)
 
     $biz = $var['self_biz'];
     $dao_sum = PackageDetail::where('memberid', $memberid)
-        ->get()
-        ->sum('package_amount');
+    ->whereIn('package_type', ['Activation', 'Upgrade Activation'])
+    ->sum('package_value');
 
     if ($var['dao_status'] == 0) {
         $cap = $biz * 3;
@@ -107,7 +107,7 @@ function Income3xachieved($memberid)
         $date = $var['activated_at'];
         $binary = BinaryIncome::where([['status', 'Paid'], ['memberid', $memberid], ['created_at', '>=', $date]])->sum('amount');
         $level = LevelIncome::where([['status', 'Paid'], ['memberid', $memberid], ['created_at', '>=', $date]])->sum('amount');
-        $Reward = RewardIncome::where([['status', 'Paid'], ['memberid', $memberid], ['created_at', '>=', $date]])->sum('reward');
+        $Reward = RewardIncome::where([['status', 'Paid'], ['memberid', $memberid], ['created_at', '>=', $date]])->sum('amount');
         $dao = DaoIncome::where([['status', 'Paid'], ['memberid', $memberid], ['created_at', '>=', $date]])->sum('amount');
 
         $totalAmount = $binary + $level + $Reward + $dao;

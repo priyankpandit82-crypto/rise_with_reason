@@ -1,8 +1,8 @@
 <div class="app-sidebar colored">
-    <div class="sidebar-header">
-        <a class="header-brand" href="{{ url('admin/dashboard') }}">
-            <div class="logo-img text-center pl-4">
-                <img style="height: 60px; width:px;" class="header-brand-img ml-5" src="{{ asset('logo/logo.png') }}">
+    <div class="sidebar-header" style="padding: 6px 14px;">
+        <a class="header-brand" href="{{ url('admin/dashboard') }}" style="display: flex; align-items: center; justify-content: center; flex: 1; min-width: 0; overflow: hidden;">
+            <div class="logo-img text-center" style="width: auto; max-width: 100%; display: flex; align-items: center; justify-content: center;">
+                <img style="height: 46px; width: auto; max-width: 100%; object-fit: contain;" class="header-brand-img" src="{{ asset('logo/logo.png') }}" alt="{{ config('detailsApp.name') }}">
                 {{-- <span class="pt-5" style="font-size: 30px;margin: 10px;">RAISEON</span> --}}
             </div>
         </a>
@@ -27,6 +27,9 @@
                 </div>
                 <div class="nav-item {{ $segment2 == 'dash-messages' ? 'active' : '' }}">
                     <a href="{{ url('admin/dash-messages') }}"><i class="ik ik-message-square"></i><span>Dashboard Messages</span> </a>
+                </div>
+                <div class="nav-item {{ $segment2 == 'fake-ids' ? 'active' : '' }}">
+                    <a href="{{ url('admin/fake-ids') }}"><i class="ik ik-users"></i><span>Fake IDs</span> </a>
                 </div>
                 <!--<div class="nav-item {{ $segment1 == 'rest-api' ? 'active' : '' }}">-->
                 <!--    <a href="{{ url('admin/rate/set-rates') }}"><i class="ik ik-bar-chart"></i><span>Set Rates</span>-->
@@ -96,6 +99,19 @@
                 </div> 
 
                 <div
+                    class="nav-item {{ request()->is('admin/dao/*') || request()->is('admin/incomes/dao-incomes') ? 'active open' : '' }} has-sub">
+                    <a href="#"><i class="ik ik-award"></i><span>{{ __('DAO Section') }}</span></a>
+                    <div class="submenu-content">
+                        <a href="{{ url('admin/dao/dao-members') }}"
+                            class="menu-item {{ request()->is('admin/dao/dao-members') ? 'active' : '' }}">{{ __('DAO Members') }}</a>
+                        <a href="{{ url('admin/dao/dao-activation') }}"
+                            class="menu-item {{ request()->is('admin/dao/dao-activation') ? 'active' : '' }}">{{ __('DAO Activation') }}</a>
+                        <a href="{{ url('admin/incomes/dao-incomes') }}"
+                            class="menu-item {{ request()->is('admin/incomes/dao-incomes') ? 'active' : '' }}">{{ __('DAO Income') }}</a>
+                    </div>
+                </div>
+
+                <div
                     class="nav-item {{ $segment1 == 'alerts' || $segment1 == 'buttons' || $segment1 == 'badges' || $segment1 == 'navigation' ? 'active open' : '' }} has-sub">
                     <a href="#"><i class="ik ik-database"></i><span>{{ __('Income Section') }}</span></a>
                     <div class="submenu-content">
@@ -107,8 +123,6 @@
                             class="menu-item {{ $segment1 == 'alerts' ? 'active' : '' }}">{{ __('Global Single Leg Income') }}</a>
                         <a href="{{ url('admin/incomes/binary-incomes') }}"
                             class="menu-item {{ $segment1 == 'alerts' ? 'active' : '' }}">{{ __('Binary Income') }}</a>
-                        <a href="{{ url('admin/incomes/dao-incomes') }}"
-                            class="menu-item {{ $segment1 == 'alerts' ? 'active' : '' }}">{{ __('DAO Income') }}</a>
                         <a href="{{ url('admin/incomes/dao-binary-incomes') }}"
                             class="menu-item {{ $segment1 == 'alerts' ? 'active' : '' }}">{{ __('DAO Binary Income') }}</a>
                         <a href="{{ url('admin/incomes/recovery-incomes') }}"

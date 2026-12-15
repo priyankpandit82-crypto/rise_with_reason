@@ -25,7 +25,7 @@
                                                     <th>{{ __('S.No') }}</th>
                                                     <th>{{ __('Date') }}</th>
                                                     <th>{{ __('Member ID') }}</th>
-                                                    <th>{{ __('Level / Rank') }}</th>
+                                                    <th>{{ __('Team') }}</th>
                                                     <th>{{ __('Amount') }}</th>
                                                     <th>{{ __('Status') }}</th>
                                                 </tr>
@@ -36,13 +36,13 @@
                                                     @php
                                                         $rowDate = data_get($list, 'created_at');
                                                         $rowStatus = data_get($list, 'status', 'Paid');
-                                                        $rowRank = data_get($list, 'level') ?? data_get($list, 'rank') ?? '-';
+                                                        $rowTeam = data_get($list, 'team') ;
                                                     @endphp
                                                     <tr>
                                                         <td>{{ $i }}</td>
                                                         <td>{{ $rowDate ? date('d-m-Y', strtotime($rowDate)) : '-' }}</td>
                                                         <td>{{ data_get($list, 'memberid') }}</td>
-                                                        <td>{{ $rowRank }}</td>
+                                                        <td>{{ $rowTeam }}</td>
                                                         <td>$ {{ number_format((float) data_get($list, 'amount', 0), 2) }}</td>
                                                         <td>
                                                             @if ($rowStatus == 'Paid')

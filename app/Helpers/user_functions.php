@@ -20,13 +20,11 @@ use Illuminate\Support\Facades\Schema;
 
 function userId()
 {
-    $userid = "QRB" . rand(100000, 999999);
-    $member = MemberDetail::where('memberid', $userid)->count();
-    if ($member > 0) {
-        userId();
-    } else {
-        return $userid;
-    }
+    do {
+        $userid = 'QRB' . rand(100000, 999999);
+    } while (MemberDetail::where('memberid', $userid)->exists());
+
+    return $userid;
 }
 
 function getName($memberid)
@@ -78,11 +76,13 @@ function updateUpline($sponsorid, $memberid)
     $var->upline_8 = optional($pool)->upline_7;
     $var->upline_9 = optional($pool)->upline_8;
     $var->upline_10 = optional($pool)->upline_9;
-    $var->upline_11 = optional($pool)->upline_10;
-    $var->upline_12 = optional($pool)->upline_11;
-    $var->upline_13 = optional($pool)->upline_12;
-    $var->upline_14 = optional($pool)->upline_13;
-    $var->upline_15 = optional($pool)->upline_14;
+    for ($lvl = 11; $lvl <= 15; $lvl++) {
+        $col = "upline_{$lvl}";
+        if (Schema::hasColumn('upline_members', $col)) {
+            $prevCol = 'upline_' . ($lvl - 1);
+            $var->{$col} = optional($pool)->{$prevCol};
+        }
+    }
     $var->save();
 }
 
@@ -437,24 +437,26 @@ function checkTxnid($txnid)
 
 function addPlacementId($userid, $sponsor, $position)
 {
-    if ($position == 'Left') {
+    $columnMap = [
+        'Left' => 'left_id',
+        'Right' => 'right_id',
+    ];
 
-        $left = MemberDetail::where('memberid', $sponsor)->first();
-        if ($left['left_id'] == NULL) {
-            $left->left_id = $userid;
-            $left->save();
-            $userUpdate = MemberDetail::where('memberid', $userid)->update(['placementid' => $sponsor]);
-        } else {
-            addPlacementId($userid, $left['left_id'], $position);
-        }
-    } elseif ($position == 'Right') {
-        $right = MemberDetail::where('memberid', $sponsor)->first();
-        if ($right['right_id'] == NULL) {
-            $right->right_id = $userid;
-            $right->save();
-            $userUpdate = MemberDetail::where('memberid', $userid)->update(['placementid' => $sponsor]);
-        } else {
-            addPlacementId($userid, $right['right_id'], $position);
-        }
+    if (empty($sponsor) || !isset($columnMap[$position])) {
+        return;
+    }
+
+    $col = $columnMap[$position];
+    $node = MemberDetail::where('memberid', $sponsor)->first();
+    if (!$node) {
+        return;
+    }
+
+    if ($node->{$col} === null) {
+        $node->{$col} = $userid;
+        $node->save();
+        MemberDetail::where('memberid', $userid)->update(['placementid' => $sponsor]);
+    } else {
+        addPlacementId($userid, $node->{$col}, $position);
     }
 }

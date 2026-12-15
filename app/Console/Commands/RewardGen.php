@@ -93,7 +93,7 @@ class RewardGen extends Command
         $awarded = 0;
 
         $members = MemberDetail::where('status', 'Active')
-            ->where('rank_status', $level - 1)
+            ->where('reward_status', $level - 1)
             ->where('left_amount', '>=', $cumulativeReq)
             ->where('right_amount', '>=', $cumulativeReq)
             ->get();
@@ -107,7 +107,7 @@ class RewardGen extends Command
                 if (
                     !$lockedMember
                     || $lockedMember->status !== 'Active'
-                    || (int) $lockedMember->rank_status !== ($level - 1)
+                    || (int) $lockedMember->reward_status !== ($level - 1)
                     || (float) $lockedMember->left_amount < $cumulativeReq
                     || (float) $lockedMember->right_amount < $cumulativeReq
                 ) {
@@ -129,8 +129,8 @@ class RewardGen extends Command
                     return false;
                 }
 
-                // Slave ID ka rank update
-                $lockedMember->rank_status = $level;
+                // Slave ID ka reward_status update
+                $lockedMember->reward_status = $level;
                 $lockedMember->rank = $tier['name'];
                 $lockedMember->save();
 
@@ -160,7 +160,7 @@ class RewardGen extends Command
                     walletTransfer(
                         $master->memberid,
                         $amount,
-                        'debit',
+                        'credit',
                         $walletBefore,
                         'Reward Income',
                         'Reward Income has been transferred into Master wallet from Slave ID ' . $memberid

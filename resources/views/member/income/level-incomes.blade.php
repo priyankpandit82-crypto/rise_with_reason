@@ -37,14 +37,12 @@
                                                 <tr>
                                                  <tr>
                                         <th>{{ __('S.No')}}</th>
-                                        <!--<th>{{ __('Date')}}</th>-->
+                                        <th>{{ __('Date')}}</th>
                                         <th>{{ __('Memberid')}}</th>
                                         <th>{{ __('Level')}}</th>
-                                        <th>{{ __('Downline ')}}</th>
                                         <th>{{ __('Level Id ')}}</th>
                                         <th>{{ __('Name')}}</th>
-                                        <th>{{ __('Package')}}</th>
-                                        <th>{{ __('Rate ')}}</th>
+                                        <th>{{ __('Downline ')}}</th>
                                         <th>{{ __('Amount ')}}</th>
                                         <th>{{ __('Status')}}</th>
                                                  </tr>
@@ -54,14 +52,12 @@
                                     @foreach ($levelData as $list )
                                         <tr>
                                             <td>{{$i}}</td>
-                                            <!--<td>{{date('d-m-Y', strtotime($list['created_at']))}}</td>-->
+                                            <td>{{date('d-m-Y', strtotime($list['created_at']))}}</td>
                                             <td>{{$list['memberid']}}</td>
                                             <td>{{$list['level']}}</td>
-                                            <td>{{$list['downline']}}</td>
                                             <td>{{$list['level_id']}}</td>
                                             <td>{{$list['name']}}</td>
-                                            <td>$ {{number_format($list['staking_income'], 2)}}</td>
-                                            <td>{{$list['rate']}}%</td>
+                                            <td>{{$list['downline']}}</td>
                                             <td>$ {{ $list['amount'] }}</td>
                                             
                                             <td>

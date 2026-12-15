@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\BinaryIncome;
 use App\Models\DailyIncome;
+use App\Models\SingleLegIncome;
 use App\Models\DirectIncome;
 use App\Models\IbIncome;
 use App\Models\StakingIncome;
@@ -32,8 +33,7 @@ class IncomeController extends Controller
         $result['levelData'] = LevelIncome::where([['memberid', $result['data']['memberid']], ['status', 'Paid']])->orderby('created_at', 'desc')->get();
         return view('member.income.level-incomes')->with($result);
     }
-    
-    
+        
      public function rewardIncomes()
     {
         $result['data'] = MemberDetail::where('memberid', session('MEMBER_ID'))->first();
@@ -59,7 +59,7 @@ class IncomeController extends Controller
     {
         $memberid = session('MEMBER_ID');
         $result['data'] = MemberDetail::where('memberid', $memberid)->first();
-        $result['singleLegData'] = $this->fetchMemberIncomeRows('global_single_leg_incomes', $memberid);
+        $result['singleLegData'] = $this->fetchMemberIncomeRows('single_leg_incomes', $memberid);
         return view('member.income.global-single-leg-incomes')->with($result);
     }
 
