@@ -686,8 +686,8 @@
             <!-- END:: Capping Meter Section -->
             <section class="member-dashboard-section member-dashboard-section--performance">
                 <div class="row g-4">
-                    <div class="col-12 col-md-6 col-xl-6 d-flex">
-                        <article class="member-electric-card" data-variant="red">
+                    <div class="col-12 d-flex">
+                        <article class="member-electric-card w-100" data-variant="red">
                             <div class="member-electric-card__inner">
                                 <div class="member-electric-card__border">
                                     <div class="member-electric-card__core"></div>
@@ -753,7 +753,7 @@
                         </article>
                     </div>
                     <div class="col-12 col-md-6 col-xl-6 d-flex">
-                        <article class="member-electric-card" data-variant="gold">
+                        <article class="member-electric-card" data-variant="green">
                             <div class="member-electric-card__inner">
                                 <div class="member-electric-card__border">
                                     <div class="member-electric-card__core"></div>
@@ -764,34 +764,12 @@
                             <div class="member-electric-card__backdrop"></div>
                             <div class="member-electric-card__content">
                                 <div class="member-electric-card__top">
-                                    <span class="member-electric-card__tag">DAO</span>
-                                    <h3 class="member-electric-card__title">DAO Binary Income</h3>
+                                    <span class="member-electric-card__tag">Income</span>
+                                    <h3 class="member-electric-card__title">Level Income</h3>
                                 </div>
                                 <hr class="member-electric-card__divider">
                                 <div class="member-electric-card__bottom">
-                                    <p class="member-electric-card__value">$ {{ number_format(totalDaoBinaryIncome($data['memberid']), 2) }}</p>
-                                </div>
-                            </div>
-                        </article>
-                    </div>
-                    <div class="col-12 col-md-6 col-xl-6 d-flex">
-                        <article class="member-electric-card" data-variant="cyan">
-                            <div class="member-electric-card__inner">
-                                <div class="member-electric-card__border">
-                                    <div class="member-electric-card__core"></div>
-                                </div>
-                                <div class="member-electric-card__glow member-electric-card__glow--1"></div>
-                                <div class="member-electric-card__glow member-electric-card__glow--2"></div>
-                            </div>
-                            <div class="member-electric-card__backdrop"></div>
-                            <div class="member-electric-card__content">
-                                <div class="member-electric-card__top">
-                                    <span class="member-electric-card__tag">DAO</span>
-                                    <h3 class="member-electric-card__title">DAO Income</h3>
-                                </div>
-                                <hr class="member-electric-card__divider">
-                                <div class="member-electric-card__bottom">
-                                    <p class="member-electric-card__value">$ {{ number_format(totalDaoIncome($data['memberid']), 2) }}</p>
+                                    <p class="member-electric-card__value">$ {{ number_format(totalLevelIncome($data['memberid']), 2) }}</p>
                                 </div>
                             </div>
                         </article>
@@ -842,7 +820,7 @@
                         </article>
                     </div>
                     <div class="col-12 col-md-6 col-xl-6 d-flex">
-                        <article class="member-electric-card" data-variant="green">
+                        <article class="member-electric-card" data-variant="cyan">
                             <div class="member-electric-card__inner">
                                 <div class="member-electric-card__border">
                                     <div class="member-electric-card__core"></div>
@@ -853,12 +831,12 @@
                             <div class="member-electric-card__backdrop"></div>
                             <div class="member-electric-card__content">
                                 <div class="member-electric-card__top">
-                                    <span class="member-electric-card__tag">Income</span>
-                                    <h3 class="member-electric-card__title">Level Income</h3>
+                                    <span class="member-electric-card__tag">DAO</span>
+                                    <h3 class="member-electric-card__title">DAO Income</h3>
                                 </div>
                                 <hr class="member-electric-card__divider">
                                 <div class="member-electric-card__bottom">
-                                    <p class="member-electric-card__value">$ {{ number_format(totalLevelIncome($data['memberid']), 2) }}</p>
+                                    <p class="member-electric-card__value">$ {{ number_format(totalDaoIncome($data['memberid']), 2) }}</p>
                                 </div>
                             </div>
                         </article>

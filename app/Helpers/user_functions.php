@@ -126,7 +126,6 @@ function totalIncome($memberid)
         + totalRewardIncome($memberid)
         + totalGlobalSingleLegIncome($memberid)
         + totalBinaryIncome($memberid)
-        + totalDaoBinaryIncome($memberid)
         + totalDaoIncome($memberid)
         + totalRecoveryIncome($memberid);
     return $total;
@@ -148,7 +147,7 @@ function sumPaidIncomeFromTable(string $table, $memberid, string $column = 'memb
 
 function totalGlobalSingleLegIncome($memberid)
 {
-    return sumPaidIncomeFromTable('global_single_leg_incomes', $memberid);
+    return sumPaidIncomeFromTable('single_leg_incomes', $memberid);
 }
 
 function totalBinaryIncome($memberid)

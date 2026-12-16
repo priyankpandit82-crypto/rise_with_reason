@@ -131,14 +131,15 @@
                                         </div>
 
                                         <div class="member-auth-field--full">
+                                            @php $selectedSide = old('position', ucfirst(strtolower((string) ($side ?? '')))); @endphp
                                             <label class="form-label member-auth-label">Placement Side<sup>*</sup></label>
                                             <div class="d-flex gap-3">
                                                 <div class="form-check">
-                                                    <input class="form-check-input" type="radio" name="position" id="position-left" value="Left" {{ old('position') == 'Left' ? 'checked' : '' }}>
+                                                    <input class="form-check-input" type="radio" name="position" id="position-left" value="Left" {{ $selectedSide === 'Left' ? 'checked' : '' }}>
                                                     <label class="form-check-label" for="position-left">Left</label>
                                                 </div>
                                                 <div class="form-check">
-                                                    <input class="form-check-input" type="radio" name="position" id="position-right" value="Right" {{ old('position') == 'Right' ? 'checked' : '' }}>
+                                                    <input class="form-check-input" type="radio" name="position" id="position-right" value="Right" {{ $selectedSide === 'Right' ? 'checked' : '' }}>
                                                     <label class="form-check-label" for="position-right">Right</label>
                                                 </div>
                                             </div>

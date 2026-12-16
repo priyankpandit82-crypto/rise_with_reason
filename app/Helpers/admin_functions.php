@@ -112,7 +112,6 @@ function totalInc()
         + totalRewardInc()
         + totalGlobalSingleLegInc()
         + totalBinaryInc()
-        + totalDaoBinaryInc()
         + totalDaoInc()
         + totalRecoveryInc();
     return $total;
@@ -134,7 +133,7 @@ function sumAdminIncomeTable(string $table): float
 
 function totalGlobalSingleLegInc()
 {
-    return sumAdminIncomeTable('global_single_leg_incomes');
+    return sumAdminIncomeTable('single_leg_incomes');
 }
 
 function totalBinaryInc()

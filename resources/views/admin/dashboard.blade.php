@@ -216,16 +216,6 @@
                             'is_total' => false,
                         ],
                         [
-                            'title' => 'DAO Binary Income',
-                            'subtitle' => 'Total DAO Binary Income',
-                            'value' => (float) totalDaoBinaryInc(),
-                            'accent' => '#fb6340',
-                            'text_class' => 'text-warning',
-                            'bar_class' => 'bg-warning',
-                            'icon' => 'ik ik-award',
-                            'is_total' => false,
-                        ],
-                        [
                             'title' => 'DAO Income',
                             'subtitle' => 'Total DAO Income',
                             'value' => (float) totalDaoInc(),
