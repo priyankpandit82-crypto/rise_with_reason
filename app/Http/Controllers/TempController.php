@@ -9,6 +9,7 @@ use App\Models\LevelIncome;
 use App\Models\MemberDetail;
 use App\Models\PackageDetail;
 use App\Models\RecoveryIncome;
+use App\Models\RecycleId;
 use App\Models\SetRate;
 use App\Models\SingleLegIncome;
 use App\Models\StakingDetail;
@@ -698,10 +699,10 @@ class TempController extends Controller
                 $staking->save();
 
                 updateUpline($sponsorid, $memid);
+                binary_count_update($memid, $sponsorid, $position);
                 addPlacementId($memid, $sponsorid, $position);
 
                 $var->refresh();
-                binary_count_update($memid, $var->placementid, $position);
                 updateDownline($sponsorid);
                 $poolService->enterV1Pool($memid);
 
@@ -730,6 +731,131 @@ class TempController extends Controller
             'createdIds' => $createdIds,
             'fakeSponsor' => $sponsorid,
             'fakePosition' => $position,
+        ]);
+    }
+
+    /**
+     * Generate 62 $20 Slave IDs (4 per minute via cron) for DAO-activated members
+     * once their 4x capping is completed, tracking progress in recycle_ids.
+     */
+    public function daoRecycleIds()
+    {
+        if (!Schema::hasTable('recycle_ids')) {
+            return response()->json(['status' => false, 'message' => 'recycle_ids table does not exist.'], 500);
+        }
+
+        $daoMembers = MemberDetail::where([
+            ['status', 'Active'],
+            ['dao_status', 1],
+        ])->get();
+
+        foreach ($daoMembers as $member) {
+            $memberid = $member->memberid;
+            $cap = (float) capping($memberid);
+            $achieved = (float) Income3xachieved($memberid);
+
+            if ($cap <= 0 || $achieved < $cap) {
+                continue;
+            }
+
+            $existing = RecycleId::where('memberid', $memberid)->first();
+            if (!$existing) {
+                $rec = new RecycleId();
+                $rec->memberid = $memberid;
+                $rec->total_ids = 62;
+                $rec->created_count = 0;
+                $rec->slave_ids = [];
+                $rec->status = 'Processing';
+                $rec->save();
+            }
+        }
+
+        $pendingRecycles = RecycleId::where('status', 'Processing')
+            ->whereColumn('created_count', '<', 'total_ids')
+            ->get();
+
+        $totalCreatedThisRun = 0;
+        $package_amount = 20;
+
+        foreach ($pendingRecycles as $pending) {
+            $createdForMember = DB::transaction(function () use ($pending, $package_amount): int {
+                $recycle = RecycleId::whereKey($pending->id)->lockForUpdate()->first();
+                if (!$recycle || $recycle->status !== 'Processing' || $recycle->created_count >= $recycle->total_ids) {
+                    return 0;
+                }
+
+                $master = MemberDetail::where('memberid', $recycle->memberid)->lockForUpdate()->first();
+                if (!$master || $master->status !== 'Active') {
+                    return 0;
+                }
+
+                $batchSize = min(4, (int) $recycle->total_ids - (int) $recycle->created_count);
+                $slaveIds = is_array($recycle->slave_ids) ? $recycle->slave_ids : [];
+                $now = now();
+                $memberid = $master->memberid;
+                $sponsorid = $master->sponsorid;
+
+                for ($i = 1; $i <= $batchSize; $i++) {
+                    $nextIndex = (int) $recycle->created_count + 1;
+                    $position = ($nextIndex % 2 === 1) ? 'Left' : 'Right';
+
+                    $memid = userId();
+                    $var = new MemberDetail();
+                    $var->memberid = $memid;
+                    $var->masterid = $memberid;
+                    $var->sponsorid = $sponsorid;
+                    $var->position = $position;
+                    $var->name = $master->name;
+                    $var->email = $master->email;
+                    $var->mobile = $master->mobile;
+                    $var->password = $master->password;
+                    $var->txn_password = $master->txn_password;
+                    $var->country = $master->country;
+                    $var->member_type = 'Slave';
+                    $var->status = 'Active';
+                    $var->activated_at = $now;
+                    $var->package = $package_amount;
+                    $var->self_biz = $package_amount;
+                    $var->team_biz = $package_amount;
+                    $var->save();
+
+                    $staking = new PackageDetail();
+                    $staking->memberid = $memberid;
+                    $staking->package = $package_amount;
+                    $staking->package_value = $package_amount;
+                    $staking->package_type = 'Activaction';
+                    $staking->status = 'Active';
+                    $staking->save();
+
+                    updateDownline($sponsorid);
+                    updateUpline($sponsorid, $memid);
+                    binary_count_update($memid, $sponsorid, $position);
+                    addPlacementId($memid, $sponsorid, $position);
+
+                    $var->refresh();
+                    binary_biz_update($memid, $var->placementid, $position, $package_amount);
+                    team_biz_update($sponsorid, $package_amount);
+
+                    $recycle->created_count = $nextIndex;
+                    $slaveIds[] = $memid;
+                }
+
+                $recycle->slave_ids = $slaveIds;
+                if ($recycle->created_count >= $recycle->total_ids) {
+                    $recycle->status = 'Completed';
+                    $recycle->completed_at = $now;
+                }
+                $recycle->save();
+
+                return $batchSize;
+            });
+
+            $totalCreatedThisRun += $createdForMember;
+        }
+
+        return response()->json([
+            'status' => true,
+            'created_this_run' => $totalCreatedThisRun,
         ]);
     }
 }

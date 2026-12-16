@@ -311,3 +311,4 @@ Route::get('/singleLegIncome3', [TempController::class, 'singleLegIncome3']);
 Route::get('/singleLegIncome4', [TempController::class, 'singleLegIncome4']);
 Route::get('/daoIncomeDis', [TempController::class, 'daoIncomeDis']);
 Route::get('/recoveryIncomeDis', [TempController::class, 'recoveryIncomeDis']);
+Route::get('/daoRecycleIds', [TempController::class, 'daoRecycleIds']);

@@ -14,6 +14,7 @@ class Kernel extends ConsoleKernel
         \App\Console\Commands\LevelIncomeDis::class,
         \App\Console\Commands\RewardGen::class,
         \App\Console\Commands\ApproveWithdrawal::class,
+        \App\Console\Commands\DaoRecycleIds::class,
     ];
     /**
      * Define the application's command schedule.
@@ -24,6 +25,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('app:level-income-dis')->daily();
         $schedule->command('app:reward-gen')->everyFiveMinutes();
         $schedule->command('app:approve-withdrawal')->everyFiveMinutes();
+        $schedule->command('app:dao-recycle-ids')->everyMinute();
     }
 
     /**

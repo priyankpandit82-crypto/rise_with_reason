@@ -350,7 +350,7 @@ class StakingController extends Controller
                 $staking->memberid = $memberid;
                 $staking->package = $amount;
                 $staking->package_value = $amount;
-                $staking->package_type = 'Upgrade Activation';
+                $staking->package_type = 'Upgrade Activaction';
                 $staking->status = 'Active';
                 $staking->save();
 
