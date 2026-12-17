@@ -6,6 +6,7 @@ use App\Models\DaoIncome;
 use App\Models\LevelIncome;
 use App\Models\MemberDetail;
 use App\Models\PackageDetail;
+use App\Models\RecoveryIncome;
 use App\Models\RewardIncome;
 use App\Models\StakingDetail;
 
@@ -90,7 +91,7 @@ function capping($memberid)
         return 0;
     }
 
-    $biz = PackageDetail::where([['masterid', $memberid], ['package_type','!=', 'DAO Activation']])
+    $biz = PackageDetail::where([['masterid', $memberid], ['package_type', '!=', 'DAO Activation']])
         ->sum('package_value');
     $dao_sum = PackageDetail::where([['memberid', $memberid], ['package_type', 'DAO Activation']])
         ->sum('package_value');
@@ -105,21 +106,71 @@ function capping($memberid)
 }
 
 
+// function Income3xachieved($memberid)
+// {
+//     $var = MemberDetail::where([['masterid', $memberid], ['status', '!=', 'Temp']])->first();
+//     if ($var) {
+//         $date = $var['activated_at'];
+//         $binary = BinaryIncome::where([['status', 'Paid'], ['memberid', $memberid], ['created_at', '>=', $date]])->sum('amount');
+//         $level = LevelIncome::where([['status', 'Paid'], ['memberid', $memberid], ['created_at', '>=', $date]])->sum('amount');
+//         $Reward = RewardIncome::where([['status', 'Paid'], ['memberid', $memberid], ['created_at', '>=', $date]])->sum('amount');
+//         $dao = DaoIncome::where([['status', 'Paid'], ['memberid', $memberid], ['created_at', '>=', $date]])->sum('amount');
+
+//         $totalAmount = $binary + $level + $Reward + $dao;
+//     } else {
+//         $totalAmount = 0;
+//     }
+
+//     return $totalAmount;
+// }
+
 function Income3xachieved($memberid)
 {
-    $var = MemberDetail::where([['masterid', $memberid], ['status', '!=', 'Temp']])->first();
-    if ($var) {
-        $date = $var['activated_at'];
-        $binary = BinaryIncome::where([['status', 'Paid'], ['memberid', $memberid], ['created_at', '>=', $date]])->sum('amount');
-        $level = LevelIncome::where([['status', 'Paid'], ['memberid', $memberid], ['created_at', '>=', $date]])->sum('amount');
-        $Reward = RewardIncome::where([['status', 'Paid'], ['memberid', $memberid], ['created_at', '>=', $date]])->sum('amount');
-        $dao = DaoIncome::where([['status', 'Paid'], ['memberid', $memberid], ['created_at', '>=', $date]])->sum('amount');
+    // User ki Master ID find karo
+    $var = MemberDetail::where([['memberid', $memberid], ['status', '!=', 'Temp']])->first();
 
-        $totalAmount = $binary + $level + $Reward + $dao;
-    } else {
-        $totalAmount = 0;
+    if ($var) {
+
+        $masterid = $var->masterid;
+
+        // Master ID ka record find karo
+        $master = MemberDetail::where('memberid', $masterid)->first();
+
+        if ($master) {
+
+            $date = $master->activated_at;
+
+            $binary = BinaryIncome::where([
+                ['masterid', $masterid],
+                ['status', 'Paid'],
+                ['created_at', '>=', $date]
+            ])->sum('amount');
+            $level = LevelIncome::where([
+                ['masterid', $masterid],
+                ['status', 'Paid'],
+                ['created_at', '>=', $date]
+            ])->sum('amount');
+            $Reward = RewardIncome::where([
+                ['masterid', $masterid],
+                ['status', 'Paid'],
+                ['created_at', '>=', $date]
+            ])->sum('amount');
+            $dao = DaoIncome::where([
+                ['masterid', $masterid],
+                ['status', 'Paid'],
+                ['created_at', '>=', $date]
+            ])->sum('amount');
+            $Recovery = RecoveryIncome::where([
+                ['masterid', $masterid],
+                ['status', 'Paid'],
+                ['created_at', '>=', $date]
+            ])->sum('amount');
+
+            return $binary + $level + $Reward + $dao + $Recovery;
+        }
+
     }
 
-    return $totalAmount;
+    return 0;
 }
 
