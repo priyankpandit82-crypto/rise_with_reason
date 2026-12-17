@@ -52,6 +52,11 @@ class MemberDetailController extends Controller
 
         $result = MemberDetail::where('memberid', $memberid)->first();
         if ($result) {
+            if (strtolower(trim((string) $result->member_type)) !== 'master') {
+                session()->flash('failedmsg', 'This Member ID does not have access to login.');
+                return redirect('/member');
+            }
+
             $hashed = $result->password;
             if (Hash::check($password, $hashed)) {
                 $request->session()->put('MEMBER_LOGIN', true);
