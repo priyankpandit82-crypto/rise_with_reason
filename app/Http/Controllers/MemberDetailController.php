@@ -165,7 +165,7 @@ class MemberDetailController extends Controller
             // Mail::send('member.mails.mail', $mailData, function ($message) use ($user) {
 
             //     $message->to($user['to']);
-            //     $message->subject('Rise Reason Member Login Credentials');
+            //     $message->subject('Rise With Reason Member Login Credentials');
             // });
         }
         $request->session()->put('name', $request->post('name'));
@@ -528,7 +528,7 @@ class MemberDetailController extends Controller
             //     Mail::send('member.mails.forget-password-mail', $mailData, function ($message) use ($user) {
 
             //         $message->to($user['to']);
-            //         $message->subject('Rise Reason Member Account Password');
+            //         $message->subject('Rise With Reason Member Account Password');
             //     });
             // }
             session()->flash('succMsg', 'Your Account Password has been sent to your registered email.');
@@ -616,7 +616,7 @@ class MemberDetailController extends Controller
             // Mail::send('member.mails.mail', $mailData, function ($message) use ($user) {
 
             //     $message->to($user['to']);
-            //     $message->subject('Rise Reason Member Login Credentials');
+            //     $message->subject('Rise With Reason Member Login Credentials');
             // });
         }
         $request->session()->put('name', $request->post('name'));

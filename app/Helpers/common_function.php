@@ -90,7 +90,8 @@ function capping($memberid)
         return 0;
     }
 
-    $biz = $var['self_biz'];
+    $biz = PackageDetail::where([['masterid', $memberid], ['package_type','!=', 'DAO Activation']])
+        ->sum('package_value');
     $dao_sum = PackageDetail::where([['memberid', $memberid], ['package_type', 'DAO Activation']])
         ->sum('package_value');
 

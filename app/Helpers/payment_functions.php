@@ -405,15 +405,13 @@ function getJWttoken()
 
 function generateTwoSlaveIds($value, $memberid)
 {
-    $sponsorid = $value->sponsorid;
-
     for ($i = 1; $i <= 2; $i++) {
 
         $memid = userId();
         $var = new MemberDetail();
         $var->memberid = $memid;
         $var->masterid = $memberid;
-        $var->sponsorid = $sponsorid;
+        $var->sponsorid = $memberid;
 
         // First ID Left, Second ID Right
         if ($i == 1) {
@@ -440,27 +438,28 @@ function generateTwoSlaveIds($value, $memberid)
 
         // Create investment
         $staking = new PackageDetail();
-        $staking->memberid = $memberid;
+        $staking->memberid = $memid;
+        $staking->masterid = $memberid;
         $staking->package = $package_amount;
         $staking->package_value = $package_amount;
         $staking->package_type = 'Activaction';
         $staking->status = 'Active';
         $staking->save();
 
-        updateDownline($sponsorid);
+        updateDownline($memberid);
 
         $wallet = $value->wallet;
         $value->wallet -= $package_amount;
         $value->save();
 
         // Existing income flow - keep as it is
-        updateUpline($sponsorid, $memid);
-        binary_count_update($memid, $sponsorid, $var->position);
-        addPlacementId($memid, $sponsorid, $var->position);
+        updateUpline($memberid, $memid);
+        binary_count_update($memid, $memberid, $var->position);
+        addPlacementId($memid, $memberid, $var->position);
 
         $var->refresh();
         binary_biz_update($memid, $var->placementid, $var->position, $package_amount);
-        team_biz_update($sponsorid, $package_amount);
+        team_biz_update($memberid, $package_amount);
 
         // Existing wallet transaction
         walletTransfer(

@@ -61,7 +61,8 @@ class TempController extends Controller
                     $achieved = Income3xachieved($memberid);
                     $balance = $capping - $achieved;
 
-                    $c_amount = $rate * $matching;
+                    
+                    $c_amount = $rate * $matching / 100;
 
                     if ($c_amount > $balance) {
                         $amount = $balance;
@@ -116,13 +117,14 @@ class TempController extends Controller
         foreach ($incomes as $value) {
             $memberid = $value['memberid'];
             $name = getName($memberid);
-            // $share = $value['amount'];
+            $share = $value['amount'];
             $sponsorid = getSponsorid($memberid);
             $limit = 16;
             for ($i = 1; $i < $limit; $i++) {
                 $level = $i;
 
-                $level_amount = levelRate($level);
+               
+                $level_amount = $share / 100 * levelRate($level);
 
                 if ($sponsorid != 'Root') {
                     $var = MemberDetail::where('memberid', $sponsorid)->first();
@@ -195,7 +197,7 @@ class TempController extends Controller
 
             $activated_at = $value->activated_at;
 
-            $totalMembers = MemberDetail::where('activated_at', '>=', $activated_at)->count();
+            $totalMembers = MemberDetail::where('activated_at', '>=', $activated_at)->where('memberid', '!=', $memberid)->count();
 
             if ($totalMembers >= 5) {
                 $amount = 10;
@@ -208,6 +210,7 @@ class TempController extends Controller
                     $insert->amount = $amount;
                     $insert->status = 'Paid';
                     $insert->level_status = 0;
+                    $insert->pool = 'Pool 1';
                     $insert->save();
 
                     $value->rank_status += 1;
@@ -255,7 +258,7 @@ class TempController extends Controller
                 continue;
             }
 
-            $totalMembers = MemberDetail::where('pool2_activated_at', '>=', $activated_at)->count();
+            $totalMembers = MemberDetail::where('pool2_activated_at', '>=', $activated_at)->where('memberid', '!=', $memberid)->count();
 
             if ($totalMembers >= 4) {
                 $amount = 20;
@@ -268,6 +271,7 @@ class TempController extends Controller
                     $insert->amount = $amount;
                     $insert->status = 'Paid';
                     $insert->level_status = 0;
+                    $insert->pool = 'Pool 2';
                     $insert->save();
 
                     $value->rank_status += 1;
@@ -313,7 +317,7 @@ class TempController extends Controller
                 continue;
             }
 
-            $totalMembers = MemberDetail::where('pool3_activated_at', '>=', $activated_at)->count();
+            $totalMembers = MemberDetail::where('pool3_activated_at', '>=', $activated_at)->where('memberid', '!=', $memberid)->count();
 
             if ($totalMembers >= 3) {
                 $amount = 30;
@@ -326,6 +330,7 @@ class TempController extends Controller
                     $insert->amount = $amount;
                     $insert->status = 'Paid';
                     $insert->level_status = 0;
+                    $insert->pool = 'Pool 3';
                     $insert->save();
 
                     $value->rank_status += 1;
@@ -370,7 +375,7 @@ class TempController extends Controller
                 continue;
             }
 
-            $totalMembers = MemberDetail::where('pool4_activated_at', '>=', $activated_at)->count();
+            $totalMembers = MemberDetail::where('pool4_activated_at', '>=', $activated_at)->where('memberid', '!=', $memberid)->count();
 
             if ($totalMembers >= 2) {
                 $amount = 50;
@@ -383,6 +388,7 @@ class TempController extends Controller
                     $insert->amount = $amount;
                     $insert->status = 'Paid';
                     $insert->level_status = 0;
+                    $insert->pool = 'Pool 4';
                     $insert->save();
 
                     $value->rank_status += 1;
@@ -738,6 +744,7 @@ class TempController extends Controller
      * Generate 62 $20 Slave IDs (4 per minute via cron) for DAO-activated members
      * once their 4x capping is completed, tracking progress in recycle_ids.
      */
+
     public function daoRecycleIds()
     {
         if (!Schema::hasTable('recycle_ids')) {
@@ -793,7 +800,6 @@ class TempController extends Controller
                 $slaveIds = is_array($recycle->slave_ids) ? $recycle->slave_ids : [];
                 $now = now();
                 $memberid = $master->memberid;
-                $sponsorid = $master->sponsorid;
 
                 for ($i = 1; $i <= $batchSize; $i++) {
                     $nextIndex = (int) $recycle->created_count + 1;
@@ -803,7 +809,7 @@ class TempController extends Controller
                     $var = new MemberDetail();
                     $var->memberid = $memid;
                     $var->masterid = $memberid;
-                    $var->sponsorid = $sponsorid;
+                    $var->sponsorid = $memberid;
                     $var->position = $position;
                     $var->name = $master->name;
                     $var->email = $master->email;
@@ -820,21 +826,36 @@ class TempController extends Controller
                     $var->save();
 
                     $staking = new PackageDetail();
-                    $staking->memberid = $memberid;
+                    $staking->memberid = $memid;
+                    $staking->masterid = $memberid;
                     $staking->package = $package_amount;
                     $staking->package_value = $package_amount;
                     $staking->package_type = 'Activaction';
                     $staking->status = 'Active';
                     $staking->save();
 
-                    updateDownline($sponsorid);
-                    updateUpline($sponsorid, $memid);
-                    binary_count_update($memid, $sponsorid, $position);
-                    addPlacementId($memid, $sponsorid, $position);
+                    updateDownline($memberid);
+
+                    $wallet = $master->wallet;
+                    $master->wallet -= $package_amount;
+                    $master->save();
+                    
+                    updateUpline($memberid, $memid);
+                    binary_count_update($memid, $memberid, $position);
+                    addPlacementId($memid, $memberid, $position);
 
                     $var->refresh();
                     binary_biz_update($memid, $var->placementid, $position, $package_amount);
-                    team_biz_update($sponsorid, $package_amount);
+                    team_biz_update($memberid, $package_amount);
+
+                    walletTransfer(
+                        $memberid,
+                        $package_amount,
+                        'credit',
+                        $wallet,
+                        'Activaction',
+                        'Member ' . $memid . ' Activaction ' . $package_amount . ' $ deducted from Fund wallet'
+                    );
 
                     $recycle->created_count = $nextIndex;
                     $slaveIds[] = $memid;
@@ -858,6 +879,7 @@ class TempController extends Controller
             'created_this_run' => $totalCreatedThisRun,
         ]);
     }
+
 }
 
 

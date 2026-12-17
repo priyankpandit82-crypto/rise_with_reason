@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Schema;
 function userId()
 {
     do {
-        $userid = 'QRB' . rand(100000, 999999);
+        $userid = 'RWR' . rand(100000, 999999);
     } while (MemberDetail::where('memberid', $userid)->exists());
 
     return $userid;

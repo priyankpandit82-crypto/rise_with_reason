@@ -62,9 +62,9 @@ class FundController extends Controller
             "order_id" => $orderid,
             "order_description" => "Deposit Request From " . $memberid,
             "ipn_callback_url" => "https://nowpayments.io",
-            "success_url" => "https://webtesting.fun/member/payment-success/" . $orderid,
-            "cancel_url" => "https://webtesting.fun/member/payment-cancel/" . $orderid,
-            "partially_paid_url" => "https://webtesting.fun/member/payment-success/" . $orderid
+            "success_url" => "https://risewithreason.live/member/payment-success/" . $orderid,
+            "cancel_url" => "https://risewithreason.live/member/payment-cancel/" . $orderid,
+            "partially_paid_url" => "https://risewithreason.live/member/payment-success/" . $orderid
         );
 
         $post = json_encode($post);

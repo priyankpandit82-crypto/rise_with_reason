@@ -345,33 +345,36 @@ class StakingController extends Controller
 
         if (isset($memUpdate)) {
             DB::transaction(function () use ($memUpdate, $memberid, $amount, $sponsorid, $selectedPosition, $placementid, $position) {
-                // Create investment
+               
+
+                $memid = userId();
+                $var = new MemberDetail();
+                $var->memberid = $memid;
+                $var->masterid = $memberid;
+                $var->sponsorid = $memberid;
+                $var->position = $selectedPosition;
+                $var->placementid = $memid;
+                $var->member_type = 'Slave';
+                $var->save();
+
+                 // Create investment
                 $staking = new PackageDetail();
-                $staking->memberid = $memberid;
+                $staking->memberid = $memid;
+                $staking->masterid = $memberid;
                 $staking->package = $amount;
                 $staking->package_value = $amount;
                 $staking->package_type = 'Upgrade Activaction';
                 $staking->status = 'Active';
                 $staking->save();
 
-                $memid = userId();
-                $var = new MemberDetail();
-                $var->memberid = $memid;
-                $var->masterid = $memberid;
-                $var->sponsorid = $sponsorid;
-                $var->position = $selectedPosition;
-                $var->placementid = $memid;
-                $var->member_type = 'Slave';
-                $var->save();
-
-                updateUpline($sponsorid, $memid);
-                binary_count_update($memid, $sponsorid, $selectedPosition);
-                addPlacementId($memid, $sponsorid, $selectedPosition);
+                updateUpline($memberid, $memid);
+                binary_count_update($memid, $memberid, $selectedPosition);
+                addPlacementId($memid, $memberid, $selectedPosition);
 
                 if ($memUpdate->status == 'Temp') {
                     $memUpdate->status = 'Active';
                     $memUpdate->activated_at = now();
-                    updateDownline($sponsorid);
+                    updateDownline($memberid);
                 }
 
                 $memUpdate->package = $amount;
@@ -383,7 +386,7 @@ class StakingController extends Controller
 
                 // // Existing income flow - keep as it is
                 binary_biz_update($memberid, $placementid, $position, $amount);
-                team_biz_update($sponsorid, $amount);
+                team_biz_update($memberid, $amount);
 
                 // Existing wallet transaction
                 walletTransfer(
