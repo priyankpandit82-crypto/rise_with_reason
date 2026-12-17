@@ -115,6 +115,7 @@ class RewardGen extends Command
                 }
 
                 $memberid = $lockedMember->memberid;
+                $masterid = $lockedMember->masterid;
 
                 if (RewardIncome::where('memberid', $memberid)->where('reward_status', $level)->exists()) {
                     return false;
@@ -137,6 +138,7 @@ class RewardGen extends Command
                 // Reward Income entry
                 $inc = new RewardIncome();
                 $inc->memberid = $memberid;
+                $inc->masterid = $masterid;
                 $inc->rank = $tier['name'];
                 $inc->amount = $amount;
                 $inc->reward_status = $level;

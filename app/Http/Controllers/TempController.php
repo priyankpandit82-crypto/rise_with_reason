@@ -52,6 +52,7 @@ class TempController extends Controller
                     $right_balance = 0;
                 }
                 $memberid = $member['memberid'];
+                $masterid = $member['masterid'];
 
                 if ($matching > 0) {
 
@@ -61,7 +62,6 @@ class TempController extends Controller
                     $achieved = Income3xachieved($memberid);
                     $balance = $capping - $achieved;
 
-                    
                     $c_amount = $rate * $matching / 100;
 
                     if ($c_amount > $balance) {
@@ -77,6 +77,8 @@ class TempController extends Controller
 
                     $var = new BinaryIncome();
                     $var->memberid = $memberid;
+                    $var->masterid = $masterid;
+
                     $var->left_forwarded = $frd_left;
                     $var->left_new = $left - $frd_left;
                     $var->total_left = $left;
@@ -96,7 +98,6 @@ class TempController extends Controller
                     $member->right_balance = $right_balance;
                     $member->save();
 
-
                     $master = MemberDetail::where('memberid', $member->masterid)->first();
                     if ($amount > 0 && $master) {
 
@@ -115,15 +116,17 @@ class TempController extends Controller
     {
         $incomes = SingleLegIncome::where([['status', 'Paid'], ['level_status', 0]])->whereDate('created_at', date('Y-m-d'))->get();
         foreach ($incomes as $value) {
+
             $memberid = $value['memberid'];
+            $masterid = $value['masterid'];
             $name = getName($memberid);
             $share = $value['amount'];
             $sponsorid = getSponsorid($memberid);
+
             $limit = 16;
             for ($i = 1; $i < $limit; $i++) {
                 $level = $i;
 
-               
                 $level_amount = $share / 100 * levelRate($level);
 
                 if ($sponsorid != 'Root') {
@@ -145,6 +148,7 @@ class TempController extends Controller
 
                         $insert = new LevelIncome();
                         $insert->memberid = $sponsorid;
+                        $insert->masterid = $masterid;
                         $insert->level = $level;
                         $insert->level_id = $memberid;
                         $insert->amount = $amount;
@@ -194,6 +198,7 @@ class TempController extends Controller
         $members = MemberDetail::where([['status', 'Active'], ['rank_status', 0]])->get();
         foreach ($members as $value) {
             $memberid = $value->memberid;
+            $masterid = $value->masterid;
 
             $activated_at = $value->activated_at;
 
@@ -206,6 +211,7 @@ class TempController extends Controller
 
                     $insert = new SingleLegIncome;
                     $insert->memberid = $memberid;
+                    $insert->masterid = $masterid;
                     $insert->team = $totalMembers;
                     $insert->amount = $amount;
                     $insert->status = 'Paid';
@@ -248,6 +254,7 @@ class TempController extends Controller
         $members = MemberDetail::where([['status', 'Active'], ['rank_status', 1]])->get();
         foreach ($members as $value) {
             $memberid = $value->memberid;
+            $masterid = $value->masterid;
 
             $activated_at = $value->pool2_activated_at;
             if (!$activated_at) {
@@ -267,6 +274,7 @@ class TempController extends Controller
 
                     $insert = new SingleLegIncome;
                     $insert->memberid = $memberid;
+                    $insert->masterid = $masterid;
                     $insert->team = $totalMembers;
                     $insert->amount = $amount;
                     $insert->status = 'Paid';
@@ -307,6 +315,7 @@ class TempController extends Controller
         $members = MemberDetail::where([['status', 'Active'], ['rank_status', 2]])->get();
         foreach ($members as $value) {
             $memberid = $value->memberid;
+            $masterid = $value->masterid;
 
             $activated_at = $value->pool3_activated_at;
             if (!$activated_at) {
@@ -326,6 +335,7 @@ class TempController extends Controller
 
                     $insert = new SingleLegIncome;
                     $insert->memberid = $memberid;
+                    $insert->masterid = $masterid;
                     $insert->team = $totalMembers;
                     $insert->amount = $amount;
                     $insert->status = 'Paid';
@@ -365,6 +375,7 @@ class TempController extends Controller
         $members = MemberDetail::where([['status', 'Active'], ['rank_status', 3]])->get();
         foreach ($members as $value) {
             $memberid = $value->memberid;
+            $masterid = $value->masterid;
 
             $activated_at = $value->pool4_activated_at;
             if (!$activated_at) {
@@ -384,6 +395,7 @@ class TempController extends Controller
 
                     $insert = new SingleLegIncome;
                     $insert->memberid = $memberid;
+                    $insert->masterid = $masterid;
                     $insert->team = $totalMembers;
                     $insert->amount = $amount;
                     $insert->status = 'Paid';
@@ -450,6 +462,7 @@ class TempController extends Controller
 
         foreach ($members as $value) {
             $memberid = $value->memberid;
+            $masterid = $value->masterid;
 
             // Monthly duplicate payout guard
             $alreadyPaid = DaoIncome::where('memberid', $memberid)
@@ -469,9 +482,10 @@ class TempController extends Controller
                 continue;
             }
 
-            DB::transaction(function () use ($value, $memberid, $cto, $membersCount, $total_amount, $amount) {
+            DB::transaction(function () use ($value, $memberid, $masterid, $cto, $membersCount, $total_amount, $amount) {
                 $insert = new DaoIncome();
                 $insert->memberid = $memberid;
+                $insert->masterid = $masterid;
                 $insert->monthly_cto = $cto;
                 $insert->members = $membersCount;
                 $insert->total_amount = $total_amount;
@@ -504,7 +518,6 @@ class TempController extends Controller
         }
     }
 
-
     public function recoveryIncomeDis()
     {
         $now = Carbon::now();
@@ -517,6 +530,8 @@ class TempController extends Controller
         foreach ($members as $value) {
 
             $memberid = $value->memberid;
+            $masterid = $value->masterid;
+
             $packageAmount = (float) $value->package;
 
             if ($packageAmount <= 0) {
@@ -575,6 +590,7 @@ class TempController extends Controller
 
                 $insert = new RecoveryIncome();
                 $insert->memberid = $memberid;
+                $insert->masterid = $masterid;
                 $insert->package_amount = $package_amount;
                 $insert->rate = 5;
                 $insert->installment = $installment;
@@ -658,10 +674,10 @@ class TempController extends Controller
         $poolService = app(\App\Services\PoolService::class);
         $now = now();
 
-        $createdIds = DB::transaction(function () use ($sponsorid, $sponsor, $position, $count, $package_amount, $passwordHash, $hasMasterId, $hasMemberType, $hasPkgTxnDate, $hasPkgOrderId, $hasPkgPayMode, $poolService, $now) {
-            $ids = [];
+        $createdIds = [];
 
-            for ($i = 1; $i <= $count; $i++) {
+        for ($i = 1; $i <= $count; $i++) {
+            $createdIds[] = DB::transaction(function () use ($i, $sponsorid, $sponsor, $position, $package_amount, $passwordHash, $hasMasterId, $hasMemberType, $hasPkgTxnDate, $hasPkgOrderId, $hasPkgPayMode, $poolService, $now) {
                 $memid = userId();
 
                 $var = new MemberDetail();
@@ -715,11 +731,9 @@ class TempController extends Controller
                 binary_biz_update($memid, $var->placementid, $position, $package_amount);
                 team_biz_update($sponsorid, $package_amount);
 
-                $ids[] = $memid;
-            }
-
-            return $ids;
-        });
+                return $memid;
+            }, 5);
+        }
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -768,6 +782,7 @@ class TempController extends Controller
             $existing = RecycleId::where('memberid', $memberid)->first();
             if (!$existing) {
                 $rec = new RecycleId();
+                $rec->memberid = $memberid;
                 $rec->memberid = $memberid;
                 $rec->total_ids = 62;
                 $rec->created_count = 0;
@@ -839,7 +854,7 @@ class TempController extends Controller
                     $wallet = $master->wallet;
                     $master->wallet -= $package_amount;
                     $master->save();
-                    
+
                     updateUpline($memberid, $memid);
                     binary_count_update($memid, $memberid, $position);
                     addPlacementId($memid, $memberid, $position);
