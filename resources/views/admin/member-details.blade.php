@@ -52,6 +52,7 @@
                                         <th>{{ __('Package') }}</th>
                                         <th>{{ __('Deposit Wallet') }}</th>
                                         <th>{{ __('Wallet') }}</th>
+                                        <th>{{ __('Type') }}</th>
                                         <th>{{ __('Position') }}</th>
                                         <th>{{ __('Downline') }}</th>
                                         <th>{{ __('Status') }}</th>
@@ -89,6 +90,7 @@
                                             <td>$ {{ $list['package'] }}</td>
                                             <td>$ {{ $list['p2p_wallet'] }}</td>
                                             <td>$ {{ $list['wallet'] }}</td>
+                                            <td>{{ $list['member_type'] }}</td>
                                             <td>{{ $list['position'] }}</td>
                                             <td>{{ $list['downline'] }}</td>
                                             <td>{{ $list['status'] }}</td>
