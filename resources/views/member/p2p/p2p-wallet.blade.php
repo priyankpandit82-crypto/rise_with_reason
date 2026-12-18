@@ -209,13 +209,16 @@
                         type: 'POST',
                         data: {
                             memberid: memberid,
+                            only_master: 1,
                             _token: csrf,
                         },
                         success: function(response) {
                             $('#memMsg').html(response['data']);
                             if (response['code'] == 0) {
+                                $('#memMsg').addClass('member-transfer-status--danger');
                                 $('#transBtn').attr('disabled', true);
                             } else {
+                                $('#memMsg').removeClass('member-transfer-status--danger');
                                 $('#transBtn').attr('disabled', false);
                             }
                         }

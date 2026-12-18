@@ -360,6 +360,13 @@ class MemberDetailController extends Controller
         if ($memberid != '') {
             $data = MemberDetail::where('memberid', $memberid)->first();
             if ($data) {
+                if ($request->boolean('only_master') && strtolower((string) $data->member_type) !== 'master') {
+                    return response()->json([
+                        'code' => 0,
+                        'data' => '<span class="text-danger" style="color: #ff4d4f !important;">Only Master Member ID is allowed (Slave ID cannot receive P2P)</span>'
+                    ]);
+                }
+
                 return response()->json([
                     'code' => 1,
                     'data' => '<span class="text-success">Member Name :' . $data['name'] . '</span>'

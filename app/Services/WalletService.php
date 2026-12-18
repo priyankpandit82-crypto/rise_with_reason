@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\MemberDetail;
 use App\Models\Setting;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -146,6 +147,9 @@ class WalletService
             }
             if (!$receiver) {
                 throw new RuntimeException('Entered Memberid is either blocked or unavailable.');
+            }
+            if (Schema::hasColumn('member_details', 'member_type') && strtolower((string) $receiver->member_type) !== 'master') {
+                throw new RuntimeException('P2P transfer is only allowed to Master IDs. Slave ID cannot receive P2P funds.');
             }
             if (in_array($sender->status, ['Blocked', 'Deactive'], true)) {
                 throw new RuntimeException('Your account status does not allow P2P transfers. Please contact system admin.');
