@@ -451,7 +451,7 @@ function addPlacementId($userid, $sponsor, $position)
         return;
     }
 
-    if ($node->{$col} === null) {
+    if (empty($node->{$col})) {
         $node->{$col} = $userid;
         $node->save();
         MemberDetail::where('memberid', $userid)->update(['placementid' => $sponsor]);

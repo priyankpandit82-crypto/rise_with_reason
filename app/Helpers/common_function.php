@@ -24,47 +24,53 @@ function getLevelData($memberid)
 
 function binary_count_update($memberid, $placementid, $position)
 {
-    while ($placementid != 'Root') {
-        if ($position == 'Left') {
-            $query = MemberDetail::where('memberid', $placementid)->first();
-            $query->left_count = $query->left_count + 1;
-            $query->save();
-            $position = $query->position;
-            $placementid = $query->placementid;
-        } elseif ($position == 'Right') {
-            $query = MemberDetail::where('memberid', $placementid)->first();
-            $query->right_count = $query->right_count + 1;
-            $query->save();
-            $position = $query->position;
-            $placementid = $query->placementid;
+    while (!empty($placementid) && $placementid != 'Root') {
+        $query = MemberDetail::where('memberid', $placementid)->first();
+        if (!$query) {
+            break;
         }
+
+        if ($position == 'Left') {
+            $query->left_count = $query->left_count + 1;
+        } elseif ($position == 'Right') {
+            $query->right_count = $query->right_count + 1;
+        } else {
+            break;
+        }
+
+        $query->save();
+        $position = $query->position;
+        $placementid = $query->placementid;
     }
 }
 
 function binary_biz_update($memberid, $placementid, $position, $value)
 {
-    while ($placementid != 'Root') {
+    while (!empty($placementid) && $placementid != 'Root') {
+        $query = MemberDetail::where('memberid', $placementid)->first();
+        if (!$query) {
+            break;
+        }
+
         if ($position == 'Left') {
-            $query = MemberDetail::where('memberid', $placementid)->first();
             $query->left_amount += $value;
             $query->left_balance += $value;
             if ($value == 1250) {
                 $query->dao_left += $value;
             }
-            $query->save();
-            $position = $query->position;
-            $placementid = $query->placementid;
         } elseif ($position == 'Right') {
-            $query = MemberDetail::where('memberid', $placementid)->first();
             $query->right_amount += $value;
             $query->right_balance += $value;
             if ($value == 1250) {
                 $query->dao_right += $value;
             }
-            $query->save();
-            $position = $query->position;
-            $placementid = $query->placementid;
+        } else {
+            break;
         }
+
+        $query->save();
+        $position = $query->position;
+        $placementid = $query->placementid;
     }
 }
 

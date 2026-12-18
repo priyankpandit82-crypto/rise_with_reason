@@ -114,6 +114,10 @@ class MemberDetailController extends Controller
         ]);
         $sponsorid = strtoupper($request->post('sponsor'));
         $spon = MemberDetail::where('memberid', $sponsorid)->first();
+        if ($spon && $spon->member_type === 'Slave') {
+            session()->flash('failedMsg', 'Registration is not allowed under a Slave ID. Please use a Master ID.');
+            return redirect()->back()->withInput();
+        }
         $email = $request->post('email');
         // $country = $request->post('country');
 
@@ -284,7 +288,12 @@ class MemberDetailController extends Controller
             $data = MemberDetail::where('memberid', $sponsorid)->first();
             if ($data) {
 
-                if ($data['status'] == 'Temp') {
+                if ($data['member_type'] === 'Slave') {
+                    return response()->json([
+                        'code' => 0,
+                        'data' => '<span style="color:red">Slave ID cannot be used as Sponsor ID</span>'
+                    ]);
+                } elseif ($data['status'] == 'Temp') {
                     return response()->json([
                         'code' => 0,
                         'data' => '<span style="color:red">This SponsorId is not Active</span>'
@@ -569,8 +578,11 @@ class MemberDetailController extends Controller
             'password' => 'required',
         ]);
         $sponsorid = session('MEMBER_ID');
-        ;
         $spon = MemberDetail::where('memberid', $sponsorid)->first();
+        if ($spon && $spon->member_type === 'Slave') {
+            session()->flash('failedMsg', 'Registration is not allowed under a Slave ID. Please use a Master ID.');
+            return redirect()->back()->withInput();
+        }
         $memberid = $request->post('memberid');
         $email = $request->post('email');
         $country = $request->post('country');

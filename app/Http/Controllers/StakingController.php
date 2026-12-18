@@ -345,7 +345,7 @@ class StakingController extends Controller
 
         if (isset($memUpdate)) {
             DB::transaction(function () use ($memUpdate, $memberid, $amount, $sponsorid, $selectedPosition, $placementid, $position) {
-               
+
 
                 $memid = userId();
                 $var = new MemberDetail();
@@ -353,11 +353,20 @@ class StakingController extends Controller
                 $var->masterid = $memberid;
                 $var->sponsorid = $memberid;
                 $var->position = $selectedPosition;
-                $var->placementid = $memid;
+                $var->name = $memUpdate->name;
+                $var->email = $memUpdate->email;
+                $var->mobile = $memUpdate->mobile;
+                $var->password = $memUpdate->password;
+                $var->txn_password = $memUpdate->txn_password;
+                $var->country = $memUpdate->country;
                 $var->member_type = 'Slave';
+                $var->status = 'Active';
+                $var->activated_at = now();
+                $var->package = $amount;
+                $var->self_biz = $amount;
+                $var->team_biz = $amount;
                 $var->save();
 
-                 // Create investment
                 $staking = new PackageDetail();
                 $staking->memberid = $memid;
                 $staking->masterid = $memberid;
@@ -367,25 +376,24 @@ class StakingController extends Controller
                 $staking->status = 'Active';
                 $staking->save();
 
+                updateDownline($memberid);
+                app(PoolService::class)->enterV1Pool($memid);
                 updateUpline($memberid, $memid);
                 binary_count_update($memid, $memberid, $selectedPosition);
                 addPlacementId($memid, $memberid, $selectedPosition);
 
-                if ($memUpdate->status == 'Temp') {
-                    $memUpdate->status = 'Active';
-                    $memUpdate->activated_at = now();
-                    updateDownline($memberid);
-                }
+                $var->refresh();
 
                 $memUpdate->package = $amount;
                 $memUpdate->self_biz += $amount;
                 $p2p_wallet = $memUpdate->p2p_wallet;
+
                 $memUpdate->p2p_wallet -= $amount;
                 $memUpdate->team_biz += $amount;
                 $memUpdate->save();
 
-                // // Existing income flow - keep as it is
-                binary_biz_update($memberid, $placementid, $position, $amount);
+                // Existing income flow - keep as it is
+                binary_biz_update($memid, $var->placementid, $selectedPosition, $amount);
                 team_biz_update($memberid, $amount);
 
                 // Existing wallet transaction
