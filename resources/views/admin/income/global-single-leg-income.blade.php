@@ -41,7 +41,9 @@
                                         <th>{{ __('S.No') }}</th>
                                         <th>{{ __('Date') }}</th>
                                         <th>{{ __('Member ID') }}</th>
+                                        <th>{{ __('Master ID') }}</th>
                                         <th>{{ __('Team') }}</th>
+                                        <th>{{ __('Pool') }}</th>
                                         <th>{{ __('Amount') }}</th>
                                         <th>{{ __('Status') }}</th>
                                     </tr>
@@ -58,7 +60,9 @@
                                             <td>{{ $i }}</td>
                                             <td>{{ $rowDate ? date('d-m-Y', strtotime($rowDate)) : '-' }}</td>
                                             <td>{{ data_get($list, 'memberid') }}</td>
+                                            <td>{{ data_get($list, 'masterid') ?: '-' }}</td>
                                             <td>{{ $rowTeam }}</td>
+                                            <td>{{ data_get($list, 'pool') ?: '-' }}</td>
                                             <td>$ {{ number_format((float) data_get($list, 'amount', 0), 2) }}</td>
                                             <td>
                                                 @if ($rowStatus == 'Paid')

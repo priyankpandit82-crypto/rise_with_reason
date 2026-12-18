@@ -47,7 +47,8 @@
                                     <tr>
                                         <th>{{ __('S.No')}}</th>
                                         <th>{{ __('Date')}}</th>
-                                        <th>{{ __('Memberid')}}</th>
+                                        <th>{{ __('Member ID')}}</th>
+                                        <th>{{ __('Master ID')}}</th>
                                         <th>{{ __('Level')}}</th>
                                         <th>{{ __('Level Id ')}}</th>
                                         <th>{{ __('Name')}}</th>
@@ -63,6 +64,7 @@
                                             <td>{{$i}}</td>
                                             <td>{{date('d-m-Y', strtotime($list['created_at']))}}</td>
                                             <td>{{$list['memberid']}}</td>
+                                            <td>{{ $list['masterid'] ?? '-' }}</td>
                                             <td>{{$list['level']}}</td>
                                             <td>{{$list['level_id']}}</td>
                                             <td>{{$list['name']}}</td>

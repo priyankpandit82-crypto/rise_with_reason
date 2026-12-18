@@ -148,11 +148,12 @@
 
                     if (memberid === '') {
                         $('#memMsg').html('');
+                        $('#fakeSubmitBtn').prop('disabled', false);
                         return;
                     }
 
                     $.ajax({
-                        url: '{{ url('/getMember') }}',
+                        url: '{{ route('admin.getMasterMember') }}',
                         type: 'POST',
                         data: {
                             'memberid': memberid,
@@ -160,6 +161,7 @@
                         },
                         success: function(response) {
                             $('#memMsg').html(response['data']);
+                            $('#fakeSubmitBtn').prop('disabled', response['code'] != 1);
                         }
                     });
                 });

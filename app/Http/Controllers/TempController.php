@@ -671,9 +671,18 @@ class TempController extends Controller
             return redirect()->back()->withInput();
         }
 
-        $passwordHash = Hash::make('123456');
         $hasMasterId = Schema::hasColumn('member_details', 'masterid');
         $hasMemberType = Schema::hasColumn('member_details', 'member_type');
+        if ($hasMemberType && $sponsor->member_type !== 'Master') {
+            $errMsg = 'Only Master ID can be used as Sponsor ID. Slave ID is not allowed: ' . $sponsorid;
+            if ($request->expectsJson()) {
+                return response()->json(['status' => false, 'message' => $errMsg], 422);
+            }
+            session()->flash('failedMsg', $errMsg);
+            return redirect()->back()->withInput();
+        }
+
+        $passwordHash = Hash::make('123456');
         $hasPkgMasterId = Schema::hasColumn('package_details', 'masterid');
         $hasPkgTxnDate = Schema::hasColumn('package_details', 'txn_date');
         $hasPkgOrderId = Schema::hasColumn('package_details', 'order_id');

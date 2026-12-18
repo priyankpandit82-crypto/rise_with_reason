@@ -39,7 +39,8 @@
                                 <thead>
                                     <tr>
                                         <th>{{ __('S.No') }}</th>
-                                        <th>{{ __('Memberid') }}</th>
+                                        <th>{{ __('Member ID') }}</th>
+                                        <th>{{ __('Master ID') }}</th>
                                         <th>{{ __('Left Forwarded') }}</th>
                                         <th>{{ __('Left New') }}</th>
                                         <th>{{ __('Total Left') }}</th>
@@ -62,6 +63,7 @@
                                         <tr>
                                             <td>{{ $i }}</td>
                                             <td>{{ data_get($list, 'memberid') }}</td>
+                                            <td>{{ data_get($list, 'masterid') ?: '-' }}</td>
                                             <td>$ {{ number_format((float) data_get($list, 'left_forwarded', 0), 2) }}</td>
                                             <td>$ {{ number_format((float) data_get($list, 'left_new', 0), 2) }}</td>
                                             <td>$ {{ number_format((float) data_get($list, 'total_left', 0), 2) }}</td>

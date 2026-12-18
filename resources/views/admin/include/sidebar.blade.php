@@ -64,8 +64,8 @@
                             class="menu-item {{ $segment1 == 'alerts' ? 'active' : '' }}">{{ __('Account Control') }}</a>
                         <a href="{{ url('admin/member-security') }}"
                             class="menu-item {{ $segment1 == 'badges' ? 'active' : '' }}">{{ __('Members Security') }}</a> 
-                        <a href="{{ url('admin/free-pin-account') }}"
-                            class="menu-item {{ $segment1 == 'badges' ? 'active' : '' }}">{{ __('Zero Pin Members') }}</a>
+                        {{-- <a href="{{ url('admin/free-pin-account') }}"
+                            class="menu-item {{ $segment1 == 'badges' ? 'active' : '' }}">{{ __('Zero Pin Members') }}</a> --}}
                         <a href="{{ url('admin/wallet-address') }}"
                             class="menu-item {{ $segment1 == 'badges' ? 'active' : '' }}">{{ __('Member Wallet Address') }}</a>
                         <!--<a href="{{url('admin/package-details')}}" class="menu-item {{ ($segment1 == 'badges') ? 'active' : '' }}">{{ __('Package Details')}}</a>-->

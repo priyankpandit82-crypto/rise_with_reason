@@ -38,6 +38,7 @@
                                         <th>{{ __('S.No') }}</th>
                                         <th>{{ __('Date') }}</th>
                                         <th>{{ __('Member ID') }}</th>
+                                        <th>{{ __('Master ID') }}</th>
                                         <th>{{ __('Left') }}</th>
                                         <th>{{ __('Right') }}</th>
                                         <th>{{ __('Matching') }}</th>
@@ -58,6 +59,7 @@
                                             <td>{{ $i }}</td>
                                             <td>{{ $rowDate ? date('d-m-Y', strtotime($rowDate)) : '-' }}</td>
                                             <td>{{ data_get($list, 'memberid') }}</td>
+                                            <td>{{ data_get($list, 'masterid') ?: '-' }}</td>
                                             <td>$ {{ number_format((float) $leftVal, 2) }}</td>
                                             <td>$ {{ number_format((float) $rightVal, 2) }}</td>
                                             <td>$ {{ number_format((float) data_get($list, 'matching', 0), 2) }}</td>
