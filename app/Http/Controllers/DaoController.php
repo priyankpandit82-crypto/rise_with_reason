@@ -36,7 +36,7 @@ class DaoController extends Controller
         $memberid = session('MEMBER_ID');
         $result['data'] = MemberDetail::where('memberid', $memberid)->first();
         
-        $result['sData'] = DaoIncome::where('memberid', $memberid)->orderby('created_at', 'desc')->get();
+        $result['sData'] = DaoIncome::where('masterid', $memberid)->orderby('created_at', 'desc')->get();
         return view('member.dao.dao-incomes')->with($result);
     }
 
