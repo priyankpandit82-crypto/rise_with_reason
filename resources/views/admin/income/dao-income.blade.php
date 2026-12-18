@@ -41,6 +41,7 @@
                                         <th>{{ __('S.No') }}</th>
                                         <th>{{ __('Date') }}</th>
                                         <th>{{ __('Member ID') }}</th>
+                                        <th>{{ __('Master ID') }}</th>
                                         <th>{{ __('Members') }}</th>
                                         <th>{{ __('Monthly CTO') }}</th>
                                         <th>{{ __('Total Amount') }}</th>
@@ -59,6 +60,7 @@
                                             <td>{{ $i }}</td>
                                             <td>{{ $rowDate ? date('d-m-Y', strtotime($rowDate)) : '-' }}</td>
                                             <td>{{ data_get($list, 'memberid') }}</td>
+                                            <td>{{ data_get($list, 'masterid') ?: '-' }}</td>
                                             <td>{{ (int) data_get($list, 'members', 0) }}</td>
                                             <td>$ {{ number_format((float) data_get($list, 'monthly_cto', 0), 2) }}</td>
                                             <td>$ {{ number_format((float) data_get($list, 'total_amount', 0), 2) }}</td>

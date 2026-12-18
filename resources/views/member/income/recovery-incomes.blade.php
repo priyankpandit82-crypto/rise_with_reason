@@ -25,6 +25,7 @@
                                                     <th>{{ __('S.No') }}</th>
                                                     <th>{{ __('Date') }}</th>
                                                     <th>{{ __('Member ID') }}</th>
+                                                    <th>{{ __('Master ID') }}</th>
                                                     <th>{{ __('Package Amount') }}</th>
                                                     <th>{{ __('Rate') }}</th>
                                                     <th>{{ __('Installment') }}</th>
@@ -44,6 +45,7 @@
                                                         <td>{{ $i }}</td>
                                                         <td>{{ $rowDate ? date('d-m-Y', strtotime($rowDate)) : '-' }}</td>
                                                         <td>{{ data_get($list, 'memberid') }}</td>
+                                                        <td>{{ data_get($list, 'masterid') ?: '-' }}</td>
                                                         <td>$ {{ number_format((float) data_get($list, 'package_amount', 0), 2) }}</td>
                                                         <td>{{ number_format((float) data_get($list, 'rate', 5), 2) }} %</td>
                                                         <td>{{ (int) data_get($list, 'installment', 1) }}</td>

@@ -30,35 +30,25 @@ class IncomeController extends Controller
     public function levelIncomes()
     {
         $result['data'] = MemberDetail::where('memberid', session('MEMBER_ID'))->first();
+
         $result['levelData'] = LevelIncome::where([['memberid', $result['data']['memberid']], ['status', 'Paid']])->orderby('created_at', 'desc')->get();
         return view('member.income.level-incomes')->with($result);
+        
     }
         
      public function rewardIncomes()
     {
         $result['data'] = MemberDetail::where('memberid', session('MEMBER_ID'))->first();
+
         $result['rewardData'] = RewardIncome::where('memberid', $result['data']['memberid'])->orderby('created_at', 'desc')->get();
         return view('member.income.reward-incomes')->with($result);
-    }
-
-    public function directIncomes()
-    {
-        $result['data'] = MemberDetail::where('memberid', session('MEMBER_ID'))->first();
-        $result['directData'] = DirectIncome::where('memberid', $result['data']['memberid'])->orderby('created_at', 'desc')->get();
-        return view('member.income.direct-incomes')->with($result);
-    }
-
-    public function monthlyRoiIncomes()
-    {
-        $result['data'] = MemberDetail::where('memberid', session('MEMBER_ID'))->first();
-        $result['roiData'] = StakingIncome::where('memberid', $result['data']['memberid'])->orderby('created_at', 'desc')->get();
-        return view('member.income.monthly-roi-incomes')->with($result);
     }
 
     public function globalSingleLegIncomes()
     {
         $memberid = session('MEMBER_ID');
         $result['data'] = MemberDetail::where('memberid', $memberid)->first();
+
         $result['singleLegData'] = $this->fetchMemberIncomeRows('single_leg_incomes', $memberid);
         return view('member.income.global-single-leg-incomes')->with($result);
     }
@@ -67,6 +57,7 @@ class IncomeController extends Controller
     {
         $memberid = session('MEMBER_ID');
         $result['data'] = MemberDetail::where('memberid', $memberid)->first();
+
         $result['binaryData'] = $this->fetchMemberIncomeRows('binary_incomes', $memberid);
         return view('member.income.binary-incomes')->with($result);
     }
@@ -75,6 +66,7 @@ class IncomeController extends Controller
     {
         $memberid = session('MEMBER_ID');
         $result['data'] = MemberDetail::where('memberid', $memberid)->first();
+
         $result['recoveryData'] = $this->fetchMemberIncomeRows('recovery_incomes', $memberid);
         return view('member.income.recovery-incomes')->with($result);
     }
@@ -91,4 +83,19 @@ class IncomeController extends Controller
             ->orderByDesc($orderCol)
             ->get();
     }
+
+     // public function directIncomes()
+    // {
+    //     $result['data'] = MemberDetail::where('memberid', session('MEMBER_ID'))->first();
+    //     $result['directData'] = DirectIncome::where('memberid', $result['data']['memberid'])->orderby('created_at', 'desc')->get();
+    //     return view('member.income.direct-incomes')->with($result);
+    // }
+
+    // public function monthlyRoiIncomes()
+    // {
+    //     $result['data'] = MemberDetail::where('memberid', session('MEMBER_ID'))->first();
+    //     $result['roiData'] = StakingIncome::where('memberid', $result['data']['memberid'])->orderby('created_at', 'desc')->get();
+    //     return view('member.income.monthly-roi-incomes')->with($result);
+    // }
+
 }

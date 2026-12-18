@@ -39,6 +39,7 @@
                                                     <th>{{ __('S.No') }}</th>
                                                     <th>{{ __('Date') }}</th>
                                                     <th>{{ __('Member ID') }}</th>
+                                                    <th>{{ __('Master ID') }}</th>
                                                     <th>{{ __('Members') }}</th>
                                                     <th>{{ __('Monthly CTO') }}</th>
                                                     <th>{{ __('Total Amount') }}</th>
@@ -58,6 +59,7 @@
                                                         <td>{{ $i }}</td>
                                                         <td>{{ !empty($list['created_at']) ? date('d-m-Y', strtotime($list['created_at'])) : '-' }}</td>
                                                         <td>{{ $list['memberid'] }}</td>
+                                                        <td>{{ $list['masterid'] ?? '-' }}</td>
                                                         <td>{{ (int) ($list['members'] ?? 0) }}</td>
                                                         <td>$ {{ number_format((float) ($list['monthly_cto'] ?? 0), 2) }}</td>
                                                         <td>$ {{ number_format((float) ($list['total_amount'] ?? 0), 2) }}</td>

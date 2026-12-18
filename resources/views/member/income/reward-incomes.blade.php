@@ -25,6 +25,7 @@
                                                       <th>{{ __('S.No') }}</th>
                                                       <th>{{ __('Date') }}</th>
                                                       <th>{{ __('Member ID') }}</th>
+                                                      <th>{{ __('Master ID') }}</th>
                                                       <th>{{ __('Rank') }}</th>
                                                       <th>{{ __('Matching Biz') }}</th>
                                                       <th>{{ __('Amount') }}</th>
@@ -38,6 +39,7 @@
                                             <td>{{ $i }}</td>
                                             <td>{{ date('d-m-Y', strtotime($list['created_at'])) }}</td>
                                             <td>{{ $list['memberid'] }}</td>
+                                            <td>{{ $list['masterid'] ?? '-' }}</td>
                                             <td>{{ $list['rank'] }}</td>
                                             <td>$ {{ number_format($list['team_biz'], 2) }}</td>
                                             <td>$ {{ number_format($list['amount'], 2) }}</td>

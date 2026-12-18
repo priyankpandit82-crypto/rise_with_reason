@@ -22,13 +22,14 @@
                                     <div class="card-title">Binary Income</div>
                                 </div>
                                 <div class="card-body">
-                                    <div class="table-responsive">
+                                    <div>
                                         <table id="basic-datatable"
                                             class="table dataTable table-bordered text-nowrap w-100">
                                             <thead>
                                                 <tr>
                                                     <th>{{ __('S.No') }}</th>
                                                     <th>{{ __('Memberid') }}</th>
+                                                    <th>{{ __('Master ID') }}</th>
                                                     <th>{{ __('Left Forwarded') }}</th>
                                                     <th>{{ __('Left New') }}</th>
                                                     <th>{{ __('Total Left') }}</th>
@@ -51,6 +52,7 @@
                                                     <tr>
                                                         <td>{{ $i }}</td>
                                                         <td>{{ data_get($list, 'memberid') }}</td>
+                                                        <td>{{ data_get($list, 'masterid') ?: '-' }}</td>
                                                         <td>$
                                                             {{ number_format((float) data_get($list, 'left_forwarded', 0), 2) }}
                                                         </td>
@@ -116,7 +118,9 @@
         <script src="https://cdn.datatables.net/responsive/2.3.0/js/dataTables.responsive.min.js"></script>
         <script src="https://cdn.datatables.net/buttons/2.2.3/js/dataTables.buttons.min.js"></script>
         <script>
-            new DataTable('#basic-datatable');
+            new DataTable('#basic-datatable', {
+                scrollX: true
+            });
         </script>
         <link rel="modulepreload" href="{{ asset('mem_assets/datatables-_3Z3Rdpk.js') }}" />
         <script type="module" src="{{ asset('mem_assets/datatables-_3Z3Rdpk.js') }}"></script>
