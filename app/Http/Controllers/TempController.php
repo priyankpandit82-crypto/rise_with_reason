@@ -424,8 +424,14 @@ class TempController extends Controller
                             'Single Leg Income',
                             'Single Leg Income Amount Added into Master Wallet from Slave ID ' . $memberid
                         );
-                        // generate two slave ids for the member
-                        generateTwoSlaveIds($value, $memberid);
+
+                        if ($value->member_type == 'Master') {
+                            // generate two slave ids for the member (Master)
+                            generateTwoSlaveIdsMaster($value, $memberid);
+                        } else {
+                            // generate two slave ids for the member (Slave)
+                            generateTwoSlaveIdsSlave($value, $memberid);
+                        }
                     }
                 }
             }
@@ -854,6 +860,7 @@ class TempController extends Controller
                     $staking->save();
 
                     updateDownline($memberid);
+                    app(\App\Services\PoolService::class)->enterV1Pool($memid);
 
                     $wallet = $master->wallet;
                     $master->wallet -= $package_amount;

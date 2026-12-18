@@ -6,6 +6,7 @@ use App\Models\ImportFund;
 use App\Models\MemberDetail;
 use App\Models\IbIncome;
 use App\Models\PackageDetail;
+use App\Services\PoolService;
 use App\Models\RankIncome;
 use App\Models\LevelIncome;
 use App\Models\RewardIncome;
@@ -403,7 +404,7 @@ function getJWttoken()
     return $response['token'];
 }
 
-function generateTwoSlaveIds($value, $memberid)
+function generateTwoSlaveIdsMaster($value, $memberid)
 {
     for ($i = 1; $i <= 2; $i++) {
 
@@ -447,6 +448,7 @@ function generateTwoSlaveIds($value, $memberid)
         $staking->save();
 
         updateDownline($memberid);
+        app(PoolService::class)->enterV1Pool($memid);
 
         $wallet = $value->wallet;
         $value->wallet -= $package_amount;
@@ -459,11 +461,89 @@ function generateTwoSlaveIds($value, $memberid)
 
         $var->refresh();
         binary_biz_update($memid, $var->placementid, $var->position, $package_amount);
-        team_biz_update($memberid, $package_amount);
+        team_biz_update($memid, $package_amount);
 
         // Existing wallet transaction
         walletTransfer(
             $memberid,
+            $package_amount,
+            'credit',
+            $wallet,
+            'Activaction',
+            'Member ' . $memid . ' Activaction ' . $package_amount . ' $ deducted from Fund wallet'
+        );
+
+    }
+}
+
+function generateTwoSlaveIdsSlave($value, $memberid)
+{
+    $oppositeMap = [
+        'Left' => 'Right',
+        'Right' => 'Left',
+    ];
+    $targetPosition = $oppositeMap[$value->position] ?? null;
+
+    $masterid = $value->masterid;
+
+    for ($i = 1; $i <= 2; $i++) {
+
+        $memid = userId();
+        $var = new MemberDetail();
+        $var->memberid = $memid;
+        $var->masterid = $masterid;
+        $var->sponsorid = $masterid;
+
+        // If parent ID is Left, place both IDs on Right; if Right, place both on Left
+        $var->position = $targetPosition ?? ($i == 1 ? 'Left' : 'Right');
+
+        $package_amount = 20;
+
+        $var->name = $value->name;
+        $var->email = $value->email;
+        $var->mobile = $value->mobile;
+        $var->password = $value->password;
+        $var->txn_password = $value->txn_password;
+        $var->country = $value->country;
+        $var->member_type = 'Slave';
+        $var->status = 'Active';
+        $var->activated_at = now();
+        $var->package = $package_amount;
+        $var->self_biz = $package_amount;
+        $var->team_biz = $package_amount;
+        $var->save();
+
+        // Create investment
+        $staking = new PackageDetail();
+        $staking->memberid = $memid;
+        $staking->masterid = $masterid;
+        $staking->package = $package_amount;
+        $staking->package_value = $package_amount;
+        $staking->package_type = 'Activaction';
+        $staking->status = 'Active';
+        $staking->save();
+
+        updateDownline($memberid);
+
+        $master = MemberDetail::where('memberid', $value->masterid)->first();
+        app(PoolService::class)->enterV1Pool($memid);
+
+        $wallet = $master->wallet;
+        $master->wallet -= $package_amount;
+        $master->save();
+
+        // Existing income flow - keep as it is
+        updateUpline($masterid, $memid);
+        binary_count_update($memid, $memberid, $var->position);
+        addPlacementId($memid, $memberid, $var->position);
+
+        $var->refresh();
+        binary_biz_update($memid, $var->placementid, $var->position, $package_amount);
+        team_biz_update($memid, $package_amount);
+
+        // Existing wallet transaction
+        walletTransfer(
+            $master->masterid,
             $package_amount,
             'credit',
             $wallet,
