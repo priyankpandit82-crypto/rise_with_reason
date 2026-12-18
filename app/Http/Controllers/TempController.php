@@ -668,6 +668,7 @@ class TempController extends Controller
         $passwordHash = Hash::make('123456');
         $hasMasterId = Schema::hasColumn('member_details', 'masterid');
         $hasMemberType = Schema::hasColumn('member_details', 'member_type');
+        $hasPkgMasterId = Schema::hasColumn('package_details', 'masterid');
         $hasPkgTxnDate = Schema::hasColumn('package_details', 'txn_date');
         $hasPkgOrderId = Schema::hasColumn('package_details', 'order_id');
         $hasPkgPayMode = Schema::hasColumn('package_details', 'payment_mode');
@@ -677,7 +678,7 @@ class TempController extends Controller
         $createdIds = [];
 
         for ($i = 1; $i <= $count; $i++) {
-            $createdIds[] = DB::transaction(function () use ($i, $sponsorid, $sponsor, $position, $package_amount, $passwordHash, $hasMasterId, $hasMemberType, $hasPkgTxnDate, $hasPkgOrderId, $hasPkgPayMode, $poolService, $now) {
+            $createdIds[] = DB::transaction(function () use ($i, $sponsorid, $sponsor, $position, $package_amount, $passwordHash, $hasMasterId, $hasMemberType, $hasPkgMasterId, $hasPkgTxnDate, $hasPkgOrderId, $hasPkgPayMode, $poolService, $now) {
                 $memid = userId();
 
                 $var = new MemberDetail();
@@ -711,6 +712,9 @@ class TempController extends Controller
                     $staking->order_id = 'FAKE' . $memid . $i;
                 }
                 $staking->memberid = $memid;
+                if ($hasPkgMasterId) {
+                    $staking->masterid = $memid;
+                }
                 $staking->package = $package_amount;
                 $staking->package_value = $package_amount;
                 $staking->package_type = 'Activaction';
