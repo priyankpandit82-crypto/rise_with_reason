@@ -4,226 +4,437 @@
 <head>
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
-    <title>Login | {{ config('detailsApp.name') }}</title>
-    <meta name="description" content="">
-    <meta name="keywords" content="">
+    <title>Admin Login | {{ config('detailsApp.name') }}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!-- FAVICONS ICON -->
-   <link rel="icon" type="image/png" href="{{asset('logo/favicon/favicon-96x96.png')}}" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="{{asset('logo/favicon/favicon.svg')}}" />
-    <link rel="shortcut icon" href="{{asset('logo/favicon/favicon.ico')}}" />
-    <link rel="apple-touch-icon" sizes="180x180" href="{{asset('logo/favicon/apple-touch-icon.png')}}" />
-    <link rel="manifest" href="{{asset('logo/favicon/site.webmanifest')}}" />
+    <link rel="icon" type="image/png" href="{{ asset('logo/favicon/favicon-96x96.png') }}" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="{{ asset('logo/favicon/favicon.svg') }}" />
+    <link rel="shortcut icon" href="{{ asset('logo/favicon/favicon.ico') }}" />
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('logo/favicon/apple-touch-icon.png') }}" />
+    <link rel="manifest" href="{{ asset('logo/favicon/site.webmanifest') }}" />
 
-    <link href="https://fonts.googleapis.com/css?family=Nunito+Sans:300,400,600,700,800" rel="stylesheet">
-
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('adm_assets/assets/plugins/bootstrap/dist/css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('adm_assets/assets/plugins/fontawesome-free/css/all.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('adm_assets/assets/plugins/ionicons/dist/css/ionicons.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('adm_assets/assets/plugins/icon-kit/dist/css/iconkit.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('adm_assets/assets/plugins/perfect-scrollbar/css/perfect-scrollbar.css') }}">
-    <link rel="stylesheet" href="{{ asset('adm_assets/assets/dist/css/theme.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('adm_assets/assets/css/style.css') }}">
-    <script src="{{ asset('adm_assets/assets/src/js/vendor/modernizr-2.8.3.min.js') }}"></script>
     <style>
+        :root {
+            --rwr-bg: #070b12;
+            --rwr-card: rgba(15, 23, 36, 0.92);
+            --rwr-border: rgba(212, 175, 55, 0.24);
+            --rwr-gold: #e5b84b;
+            --rwr-teal: #10b981;
+            --rwr-text: #f3f4f6;
+            --rwr-muted: #9ca3af;
+            --rwr-input-bg: rgba(9, 14, 23, 0.85);
+            --rwr-input-border: rgba(148, 163, 184, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         html,
         body {
             min-height: 100%;
             margin: 0;
-            background: rgb(27, 27, 23);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--rwr-bg);
+            color: var(--rwr-text);
             overflow-x: hidden;
         }
 
-        .auth-wrapper {
+        .admin-auth-bg {
             min-height: 100vh;
-            height: auto !important;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 24px 16px;
-            background: rgb(27, 27, 23);
+            padding: 28px 16px;
+            position: relative;
+            background:
+                radial-gradient(circle at 18% 20%, rgba(229, 184, 75, 0.14), transparent 42%),
+                radial-gradient(circle at 82% 80%, rgba(16, 185, 129, 0.14), transparent 45%),
+                linear-gradient(145deg, #06090f 0%, #0d1522 55%, #070b12 100%);
         }
 
-        .auth-wrapper .container-fluid,
-        .auth-wrapper .row {
+        .admin-auth-card {
             width: 100%;
-            height: auto !important;
-            margin-left: 0;
-            margin-right: 0;
+            max-width: 430px;
+            background: var(--rwr-card);
+            border: 1px solid var(--rwr-border);
+            border-radius: 20px;
+            padding: 32px 30px 28px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+            backdrop-filter: blur(18px);
         }
 
-        .auth-wrapper .authentication-form {
-            width: 100% !important;
-            max-width: 390px;
-            margin: 0 auto !important;
-            padding: 24px 26px !important;
-            border-radius: 10px;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-        }
-
-        .auth-wrapper .authentication-form .logo-centered {
-            margin-top: 0 !important;
-            margin-bottom: 16px !important;
-            width: 100% !important;
+        .admin-logo-wrap {
             display: flex;
-            justify-content: center;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            margin-bottom: 24px;
         }
 
-        .auth-wrapper .authentication-form .logo-centered a {
+        .admin-logo-badge {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            background: #0b0e14;
-            padding: 10px 18px;
+            background: #090d15;
+            padding: 10px 20px;
             border-radius: 14px;
-            border: 1px solid rgba(212, 175, 55, 0.35);
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+            border: 1px solid rgba(229, 184, 75, 0.35);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+            margin-bottom: 14px;
         }
 
-        .auth-wrapper .authentication-form .logo-centered img {
-            max-height: 76px;
+        .admin-logo-badge img {
+            max-height: 64px;
             width: auto;
-            max-width: 100%;
-            height: auto;
             display: block;
         }
 
-        .auth-wrapper .authentication-form .sign-btn {
-            margin-top: 18px !important;
+        .admin-auth-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin: 0 0 4px;
+            letter-spacing: -0.02em;
         }
 
-        @media (max-width: 575.98px) {
-            .auth-wrapper {
-                padding: 16px 12px;
-            }
+        .admin-auth-subtitle {
+            font-size: 0.875rem;
+            color: var(--rwr-muted);
+            margin: 0;
+        }
 
-            .auth-wrapper .authentication-form {
-                padding: 20px 16px !important;
+        .form-label-dark {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+            letter-spacing: 0.02em;
+        }
+
+        .input-icon-wrap {
+            position: relative;
+        }
+
+        .input-icon-wrap .field-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--rwr-muted);
+            font-size: 0.9rem;
+            pointer-events: none;
+        }
+
+        .admin-input {
+            width: 100%;
+            height: 46px;
+            background: var(--rwr-input-bg);
+            border: 1px solid var(--rwr-input-border);
+            border-radius: 12px;
+            color: #ffffff;
+            padding: 0 14px 0 40px;
+            font-size: 0.92rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .admin-input::placeholder {
+            color: #64748b;
+        }
+
+        .admin-input:focus {
+            outline: none;
+            background: rgba(9, 14, 23, 0.98);
+            border-color: var(--rwr-gold);
+            box-shadow: 0 0 0 3px rgba(229, 184, 75, 0.16);
+            color: #ffffff;
+        }
+
+        .otp-row {
+            display: flex;
+            gap: 10px;
+            align-items: stretch;
+        }
+
+        .otp-row .input-icon-wrap {
+            flex: 1;
+        }
+
+        .btn-send-otp {
+            height: 46px;
+            padding: 0 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(229, 184, 75, 0.45);
+            background: rgba(229, 184, 75, 0.12);
+            color: var(--rwr-gold);
+            font-size: 0.82rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            white-space: nowrap;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-send-otp:hover {
+            background: rgba(229, 184, 75, 0.22);
+            color: #f7d373;
+            text-decoration: none;
+        }
+
+        .password-toggle-btn {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: var(--rwr-muted);
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .password-toggle-btn:hover {
+            color: #ffffff;
+        }
+
+        .auto-captcha-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.28);
+            border-radius: 12px;
+            padding: 11px 14px;
+            font-size: 0.85rem;
+        }
+
+        .auto-captcha-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #d1fae5;
+            font-weight: 500;
+        }
+
+        .auto-captcha-badge {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--rwr-teal);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.78rem;
+        }
+
+        .auto-captcha-status {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--rwr-teal);
+            background: rgba(16, 185, 129, 0.14);
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+
+        .btn-signin-primary {
+            width: 100%;
+            height: 48px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #e5b84b 0%, #c89422 100%);
+            color: #0b0f17;
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
+            box-shadow: 0 10px 24px rgba(229, 184, 75, 0.25);
+        }
+
+        .btn-signin-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 28px rgba(229, 184, 75, 0.34);
+        }
+
+        .forgot-link {
+            font-size: 0.82rem;
+            color: #94a3b8;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .forgot-link:hover {
+            color: var(--rwr-gold);
+            text-decoration: none;
+        }
+
+        .alert-dark-danger {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            color: #fca5a5;
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 0.85rem;
+            margin-bottom: 16px;
+        }
+
+        .alert-dark-info {
+            background: rgba(229, 184, 75, 0.12);
+            border: 1px solid rgba(229, 184, 75, 0.35);
+            color: #fde68a;
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 0.85rem;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 480px) {
+            .admin-auth-card {
+                padding: 24px 18px 22px;
             }
         }
     </style>
 </head>
 
 <body>
-
-
-    <div class="auth-wrapper">
-        <div class="container-fluid px-0">
-            <div class="row flex-row justify-content-center">
-                <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-4 mx-auto px-0">
-
-                    <div class="authentication-form mx-auto">
-                        <div class="logo-centered">
-                            <a href="{{ url('/admin') }}">
-                                <img src="{{ asset('logo/logo.png') }}"
-                                    alt="{{ config('detailsApp.name') }}">
-                            </a>
-                        </div>
-                        <p>Welcome back! </p>
-                        @if (session()->has('OtpMsg'))
-                            <span class="text-danger text-center">{{ session('OtpMsg') }}</span>
-                        @endif
-                        @if (session()->has('loginmsg'))
-                            <div class="alert alert-danger mb-3">{{ session('loginmsg') }}</div>
-                        @endif
-                        <form method="POST" action="{{ route('adminLogin') }}">
-                            @csrf
-
-                            <div class="form-group">
-                                <a href="{{ url('/send-admin-otp') }}" class="btn btn-custom text-white pt-2">Send
-                                    OTP</a>
-                                    <br>
-                                @if (session()->has('admin_otp'))
-                                    <span class="text-danger text-center">{{ session('admin_otp') }}</span>
-                                @endif
-                            </div>
-
-                            <div class="form-group">
-                                <input type="text" class="form-control " name="otp" placeholder="Enter OTP" onkeypress='return event.charCode >= 48 && event.charCode <= 57' required>
-                                <i class="ik ik-mail"></i>
-                                @error('otp')
-                                    <span style="margin-top: .25rem;font-size: 80%;color: #dc3545;">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                            <div class="form-group">
-                                <input id="email" type="email" placeholder="Enter Email"
-                                    class="form-control @error('email') is-invalid @enderror" name="email" required
-                                    autocomplete="email" autofocus>
-                                <i class="ik ik-user"></i>
-                                @error('email')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                            <div class="form-group">
-                                <input id="password" type="password" placeholder="Password"
-                                    class="form-control @error('password') is-invalid @enderror" name="password"
-                                    value="1234" required>
-                                <i class="ik ik-lock"></i>
-                                @error('password')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                            <div class="form-group">
-                                <div class="input-group">
-                                    <div class="input-group-prepend">
-                                        <span class="input-group-text"
-                                            style="height: 40px; border-radius: 25px 0 0 25px; background: #f4f5f7; color: #141414; font-weight: 700; padding: 0 12px;">
-                                            {{ session('admin_str1') }} + {{ session('admin_str2') }} =
-                                        </span>
-                                    </div>
-                                    <input type="text"
-                                        class="form-control @error('login-captcha') is-invalid @enderror"
-                                        style="border-radius: 0; padding: 0 10px; height: 40px; min-width: 0;"
-                                        name="login-captcha" id="login-captcha"
-                                        placeholder="Enter Answer"
-                                        onkeypress="return event.charCode >= 48 && event.charCode <= 57"
-                                        required>
-                                    <div class="input-group-append">
-                                        <a href="{{ url('/admin') }}"
-                                            class="btn btn-custom text-white d-flex align-items-center justify-content-center"
-                                            style="width: auto; height: 40px; border-radius: 0 25px 25px 0; padding: 0 14px;"
-                                            title="Refresh Captcha">
-                                            <span class="fas fa-sync-alt"></span>
-                                        </a>
-                                    </div>
-                                </div>
-                                @error('login-captcha')
-                                    <span style="margin-top: .25rem;font-size: 80%;color: #dc3545;">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-
-
-                            <div class="row">
-                                <div class="col text-left">
-                                    <a class="btn text-danger" href="{{ url('/forget-password') }}">
-                                        {{ __('Forgot Password ??') }}
-                                    </a>
-                                </div>
-                            </div>
-                            <div class="sign-btn text-center">
-                                <button class="btn btn-custom">Sign In</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+    <div class="admin-auth-bg">
+        <div class="admin-auth-card">
+            <div class="admin-logo-wrap">
+                <a href="{{ url('/admin') }}" class="admin-logo-badge">
+                    <img src="{{ asset('logo/logo.png') }}" alt="{{ config('detailsApp.name') }}">
+                </a>
+                <h1 class="admin-auth-title">Admin Portal</h1>
+                <p class="admin-auth-subtitle">Welcome back! Sign in to manage RiseWithReason.</p>
             </div>
+
+            @if (session()->has('OtpMsg'))
+                <div class="alert-dark-info">{{ session('OtpMsg') }}</div>
+            @endif
+
+            @if (session()->has('admin_otp'))
+                <div class="alert-dark-info">{{ session('admin_otp') }}</div>
+            @endif
+
+            @if (session()->has('loginmsg'))
+                <div class="alert-dark-danger">{{ session('loginmsg') }}</div>
+            @endif
+
+            <form method="POST" action="{{ route('adminLogin') }}">
+                @csrf
+
+                <div class="form-group mb-3">
+                    <label class="form-label-dark">One-Time Password (OTP)</label>
+                    <div class="otp-row">
+                        <div class="input-icon-wrap">
+                            <i class="fas fa-shield-alt field-icon"></i>
+                            <input type="text" class="admin-input" name="otp" placeholder="Enter OTP"
+                                onkeypress="return event.charCode >= 48 && event.charCode <= 57" required>
+                        </div>
+                        <a href="{{ url('/send-admin-otp') }}" class="btn-send-otp">
+                            <i class="fas fa-paper-plane"></i> Send OTP
+                        </a>
+                    </div>
+                    @error('otp')
+                        <small class="text-danger d-block mt-1">{{ $message }}</small>
+                    @enderror
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="email" class="form-label-dark">Email Address</label>
+                    <div class="input-icon-wrap">
+                        <i class="fas fa-envelope field-icon"></i>
+                        <input id="email" type="email" placeholder="admin@example.com"
+                            class="admin-input @error('email') is-invalid @enderror" name="email"
+                            value="{{ old('email') }}" required autocomplete="email" autofocus>
+                    </div>
+                    @error('email')
+                        <small class="text-danger d-block mt-1">{{ $message }}</small>
+                    @enderror
+                </div>
+
+                <div class="form-group mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label for="password" class="form-label-dark mb-0">Password</label>
+                        <a class="forgot-link" href="{{ url('/forget-password') }}">Forgot Password?</a>
+                    </div>
+                    <div class="input-icon-wrap">
+                        <i class="fas fa-lock field-icon"></i>
+                        <input id="password" type="password" placeholder="Enter Password"
+                            class="admin-input pr-5 @error('password') is-invalid @enderror" name="password"
+                            value="1234" required>
+                        <button type="button" class="password-toggle-btn" id="toggleAdminPass"
+                            aria-label="Toggle password visibility">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    @error('password')
+                        <small class="text-danger d-block mt-1">{{ $message }}</small>
+                    @enderror
+                </div>
+
+                <div class="form-group mb-4">
+                    <label for="login-captcha" class="form-label-dark">Security Captcha</label>
+                    <div class="otp-row">
+                        <div class="input-icon-wrap d-flex align-items-center" style="flex: 1;">
+                            <span style="position: absolute; left: 12px; color: var(--rwr-gold); font-weight: 700; font-size: 0.9rem; pointer-events: none;">
+                                {{ session('admin_str1') }} + {{ session('admin_str2') }} =
+                            </span>
+                            <input type="text"
+                                class="admin-input @error('login-captcha') is-invalid @enderror"
+                                style="padding-left: 84px;"
+                                name="login-captcha" id="login-captcha"
+                                placeholder="Answer"
+                                onkeypress="return event.charCode >= 48 && event.charCode <= 57"
+                                required>
+                        </div>
+                        <button type="button" id="autoFillCaptchaBtn" class="btn-send-otp"
+                            data-answer="{{ (int) session('admin_str1') + (int) session('admin_str2') }}">
+                            <i class="fas fa-magic"></i> Auto Fill
+                        </button>
+                        <a href="{{ url('/admin') }}" class="btn-send-otp" style="padding: 0 13px;" title="Refresh Captcha">
+                            <i class="fas fa-sync-alt"></i>
+                        </a>
+                    </div>
+                    @error('login-captcha')
+                        <small class="text-danger d-block mt-1">{{ $message }}</small>
+                    @enderror
+                </div>
+
+                <button type="submit" class="btn-signin-primary">
+                    <i class="fas fa-sign-in-alt mr-2"></i> Sign In
+                </button>
+            </form>
         </div>
     </div>
 
     <script src="{{ asset('adm_assets/assets/src/js/vendor/jquery-3.3.1.min.js') }}"></script>
-    <script src="{{ asset('adm_assets/assets/plugins/popper.js/dist/umd/popper.min.js') }}"></script>
-    <script src="{{ asset('adm_assets/assets/plugins/bootstrap/dist/js/bootstrap.min.js') }}"></script>
-    <script src="{{ asset('adm_assets/assets/plugins/perfect-scrollbar/dist/perfect-scrollbar.min.js') }}"></script>
-    <script src="{{ asset('adm_assets/assets/plugins/screenfull/dist/screenfull.js') }}"></script>
-
+    <script>
+        document.getElementById('toggleAdminPass').addEventListener('click', function() {
+            var input = document.getElementById('password');
+            var icon = this.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        });
+        document.getElementById('autoFillCaptchaBtn').addEventListener('click', function() {
+            var captchaInput = document.getElementById('login-captcha');
+            captchaInput.value = this.getAttribute('data-answer');
+            captchaInput.focus();
+        });
+    </script>
 </body>
 
 </html>
